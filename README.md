@@ -59,6 +59,41 @@ python3 src/build.py
 
 旧版的 `src/game.js`、`src/scene.js`、`src/loading.*`、`src/gallery12.*`、`src/boat.webp`、`src/title.ttf` 和 `src/sets/` 里的图片还留在仓库里，新版没有用到；`src/sets/` 里的声音仍在使用，`src/score.mp3` 重新压缩成了 `src/assets/air.mp3`。
 
+## 一起改
+
+大家都在 `pipiscoups-0512/dont-pull-them-up` 这一个仓库里改。`main` 就是[线上能玩的那一版](https://pipiscoups-0512.github.io/dont-pull-them-up/)，合并进去，网页马上跟着更新，所以不直接往 `main` 推。
+
+1. 每件事开一个新分支：
+
+   ```sh
+   git switch main && git pull
+   git switch -c 这次要做的事
+   ```
+
+2. 改 `src/` 里的源码，用 `python3 src/build.py` 重新生成，打开 `index.html` 试玩。
+3. 改好了，把源码和 `index.html` 一起提交，推上去：
+
+   ```sh
+   git add -A && git commit -m "改了什么"
+   git push -u origin HEAD
+   ```
+
+4. 在 GitHub 上开合并请求，让另一个人玩一遍，没问题再合并。
+
+几个约定：
+
+- `index.html` 是生成的，不要手改。每提交一次，仓库就大一截（约 11 MB），所以等改好了再提交它。
+- 两个人都改过的话，`index.html` 会冲突，不用手工去合。先把 `main` 合进自己的分支，重新生成，再提交：
+
+  ```sh
+  git fetch && git merge origin/main
+  python3 src/build.py
+  git add -A && git commit --no-edit
+  ```
+
+  如果源码也冲突了，先改好源码，再重新生成。
+- 尽量按文件分工，少改同一个文件：文字和剧情在 `src/story.js`，流程和手感在 `src/night.js`，声音在 `src/audio.js`，版式在 `src/style.css`。
+
 ## 素材与许可
 
 - [Three.js](https://threejs.org/) r160，MIT，全文见 `src/license`。
