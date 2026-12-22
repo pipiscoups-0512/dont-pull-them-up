@@ -4,10 +4,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="icon" href="data:,"><title>别拉上来 · 百鬼夜渡 · 船边追击版</title>
 <meta name="theme-color" content="#030c11">
+<style>@@loading.css@@</style>
+</head>
+<body class="embarking">
+@@loading.html@@
+<script>@@loading.js@@</script>
 <style>@@style.css@@
 @@gallery12.css@@</style>
-</head>
-<body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
 <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
@@ -53,6 +56,7 @@ Freesound: CalGre 467123, IENBA 850703, craigsmith 437978, DaniloSFX 672732, nic
 Additional claw effects: DigestContent 449702, colorsCrimsonTears 537883 (CC0).
 Audio credits: Luftrum, Oceanwavescrushing.ogg https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ (excerpted, slowed, filtered and looped)
 wjauch, Rope_cutting, https://freesound.org/people/wjauch/sounds/853124/ CC0 (sampled, pitched and layered) -->
+<!--BEGIN GAME-->
 <script>@@three.js@@</script>
 <script>
 'use strict';
@@ -61,4 +65,5 @@ const $=id=>document.getElementById(id), clamp=(n,l=0,h=1)=>Math.min(h,Math.max(
 @@scene.js@@
 @@game.js@@
 @@gallery12.js@@
-</script></body></html>
+</script>
+<script>Ferry.launch()</script></body></html>
