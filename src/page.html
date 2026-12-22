@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="icon" href="data:,"><title>别拉上来 · 百鬼夜渡 · 船边追击版</title>
+<meta name="theme-color" content="#030c11">
+<style>@@style.css@@
+@@gallery12.css@@</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.6"/><path stroke-width="4" d="M5 5l3.6 3.6M19 5l-3.6 3.6M5 19l3.6-3.6m6.8 0L19 19"/></symbol>
+<symbol id="knife" viewBox="0 0 24 24"><path d="M14 8l6-6 2 2-6 6M14 8L2 20q4 2 8-1l7-7zM12 6l7 7"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M5 19V5q0-2 2-2h12v18H7c-3 0-3-4 0-4h12M9 7h6M9 11h4"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<filter id="tear" x="-10%" y="-10%" width="120%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".067 .28" numOctaves="3" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+<div id="sea"></div><div id="cover"></div><div id="shade"></div>
+<canvas id="rain"></canvas><div id="grain"></div><div id="wound"></div>
+<header><div class="brand"><svg viewBox="0 0 58 26"><path d="M0 13h8m3-4v8m5-13v18m5-15v12m5-18v24m5-16v8m5-12v16m5-11v6m4-3h10" stroke-width="2.6"/></svg> 海上搜救 <span>/</span> CH. 16</div>
+<nav><button id="sound" aria-label="开关声音" title="开关声音"><svg><use href="#audio"/></svg></button><button id="expand" aria-label="全屏" title="全屏"><svg><use href="#full"/></svg></button><button id="stop" aria-label="暂停游戏" title="暂停"><svg><use href="#pause"/></svg></button></nav>
+</header>
+<section id="menu">
+<div class="eyebrow"><i></i> 雾港搜救　·　百鬼夜渡</div>
+<h1><span>别</span>拉上来</h1>
+<p>海上有 12 个人等你救援。<br>但你听到了<span>第 13 个人</span>的求救声。</p>
+<div class="actions"><button id="start" class="primary"><svg><use href="#ring"/></svg>开始救援</button><button id="manual" class="plain"><svg><use href="#book"/></svg>救援手册</button></div>
+<button id="entry12">百鬼图鉴　›</button>
+</section>
+<footer><div><span id="record"></span><button hidden id="hard">挑战暴风夜</button></div><span class="headphones"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0118 0v2M3 13h4v8H5q-2 0-2-2zm18 0h-4v8h2q2 0 2-2z"/></svg>建议佩戴耳机</span></footer>
+<section id="hud" hidden>
+<div class="counter"><div class="count"><svg><use href="#ring"/></svg> 已救 <b id="score">00</b><span>/ 12</span></div><div id="bars"></div></div>
+<div id="mission"><small id="phase"></small><div id="round"></div></div>
+<div id="message"><div id="toast"></div><div id="tip"></div></div>
+<div id="ruler"><i></i><span id="dist"></span><div id="meter"><div></div></div></div>
+<div id="target"><span></span><i></i><span></span></div>
+<div class="controls"><div id="state"></div><button id="cut" class="primary"><svg><use href="#knife"/></svg>切断绳索 <kbd>空格</kbd></button></div>
+</section>
+<section id="collection" hidden>
+<button id="exit12">返回主菜单</button>
+<div id="turn12"><button id="previous12" aria-label="上一个">‹</button>
+<select aria-label="选择鬼怪" id="names12"></select><button id="next12" aria-label="下一个">›</button>
+<button id="show12">试看扑脸</button></div></section>
+<aside id="modal" hidden><article><div class="eyebrow" id="tag"></div><h2 id="heading"></h2><div id="info"></div><div class="actions"><button class="primary" id="confirm"></button><button class="plain" id="back">返回主菜单</button></div></article></aside>
+<!-- @@license@@
+@@fontlicense@@
+Adapted MakeHuman body, targets, rig and system assets (CC0), https://www.makehumancommunity.org/about/license.html
+Vocal sources, CC0. Combined, retimed, filtered and mixed for this game.
+Freesound: CalGre 467123, IENBA 850703, craigsmith 437978, DaniloSFX 672732, nickrave 112557, Drkvixn91 318078, qubodup 194628, monsterthing 663651, sleepskraper 488158, Joao_Janz 483818, j1987 335749, Breviceps 445981, mvVoiceActing 219778 368385 238498 218184 238501, 9voltfan 776321, maurolupo 211628.
+Additional claw effects: DigestContent 449702, colorsCrimsonTears 537883 (CC0).
+Audio credits: Luftrum, Oceanwavescrushing.ogg https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ (excerpted, slowed, filtered and looped)
+wjauch, Rope_cutting, https://freesound.org/people/wjauch/sounds/853124/ CC0 (sampled, pitched and layered) -->
+<script>@@three.js@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), clamp=(n,l=0,h=1)=>Math.min(h,Math.max(l,n)),mix=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>mix(a,b,Math.random()),pick=a=>a[Math.floor(Math.random()*a.length)],pad=n=>String(n).padStart(2,'0');
+@@audio.js@@
+@@scene.js@@
+@@game.js@@
+@@gallery12.js@@
+</script></body></html>
