@@ -10,7 +10,7 @@ function rainFrame(t){
  let w=rain.width,h=rain.height;r.clearRect(0,0,w,h);r.strokeStyle='#c2dfed';r.lineWidth=.85
  for(let [a,b,c] of drops){let x=((a-t*.13*(1+c)/w*1000)%1+1)%1*w,y=(b+t*.65*(1+c))%1*h;r.globalAlpha=.045+c*.15;r.beginPath();r.moveTo(x,y);r.lineTo(x-3-c*5,y+9+c*17);r.stroke()}
 }
-let hard=false,unlocked=false,draw,screen='menu',stage='idle',seq=[],idx=0,score=0,loss=0,stats=[],t=0,at=0,event=null,world=0,prev=0,stamp=0,alerted=false,fastest=9,runCount=0;
+let hard=false,unlocked=false,draw,screen='loading',stage='idle',seq=[],idx=0,score=0,loss=0,stats=[],t=0,at=0,event=null,world=0,prev=0,stamp=0,alerted=false,fastest=9,runCount=0;
 function getBest(){try{return JSON.parse(localStorage.getItem('night.rescue.v1'))||0}catch{return 0}}
 function record(){let best=getBest();$('hard').hidden=!unlocked&&best<10;$('record').textContent=best?'最佳返航  '+pad(best)+' / 12':'任务目标　救回 10 人'}
 record();
@@ -322,4 +322,3 @@ function loop(now){
  rainFrame(world);if(showing())frame12(dt);else step(dt);audioLoop(world);
  requestAnimationFrame(loop)
 }
-requestAnimationFrame(loop);

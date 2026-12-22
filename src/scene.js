@@ -1,4 +1,4 @@
-function createSea(){
+function createSea(textures=[]){
  const T=THREE,pi=Math.PI,S=Math.sin,C=Math.cos,V=T.Vector3;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.05,110),renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
  $('sea').appendChild(renderer.domElement);
@@ -47,7 +47,9 @@ vec3 paint(sampler2D tex,vec2 st,vec2 pixel,vec3 c){
 `;
  const hull=load('data:image/webp;base64,@@boat.webp@@'),bay=load('data:image/webp;base64,@@inkharbor.webp@@');
  function load(src){
- let map=new T.TextureLoader().load(src);map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return map
+ let map;
+ textures.push(new Promise((ok,fail)=>{map=new T.TextureLoader().load(src,ok,undefined,fail)}));
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return map
  }
  const horizon=mesh(scene,new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:bay,fog:false,color:0xffffff}),0,0,-59);
  horizon.material.color.setScalar(.75);
@@ -1148,5 +1150,23 @@ function foam12(actor,born,time,fly,after,mode){
  foam12(ghost.visible?ghost:hunter.visible?hunter:null,age,time,fly,splashAt,fright);
  renderer.render(scene,camera)
  }
+ // Submitting a draw call does not mean the GPU has finished compiling it.
+ render.whenPainted=async function(){
+  const gl=renderer.getContext();
+  if(gl.isContextLost())throw Error('WebGL context lost');
+  if(!gl.fenceSync){gl.finish();return}
+  const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(!fence){gl.finish();return}
+  gl.flush();
+  try{
+   for(;;){
+    const result=gl.clientWaitSync(fence,0,0);
+    if(result===gl.ALREADY_SIGNALED||result===gl.CONDITION_SATISFIED)return;
+    if(gl.isContextLost())throw Error('WebGL context lost');
+    if(result===gl.WAIT_FAILED){gl.finish();return}
+    await new Promise(requestAnimationFrame)
+   }
+  }finally{gl.deleteSync(fence)}
+ };
  return render
 }

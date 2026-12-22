@@ -52,7 +52,7 @@ python3 src/build.py
 | `src/assets/` | 版画和贴图 |
 | `tools/` | 生成模型数据的脚本，以及自动试玩脚本 `bot.js`（用法写在文件开头） |
 
-旧版的 `src/game.js`、`src/scene.js`、`src/gallery12.*`、`src/boat.webp`、`src/title.ttf` 和 `src/sets/` 里的图片还留在仓库里，新版没有用到；`src/sets/` 里的声音仍在使用。
+旧版的 `src/game.js`、`src/scene.js`、`src/loading.*`、`src/gallery12.*`、`src/boat.webp`、`src/title.ttf` 和 `src/sets/` 里的图片还留在仓库里，新版没有用到；`src/sets/` 里的声音仍在使用。
 
 ## 素材与许可
 
