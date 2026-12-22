@@ -36,8 +36,11 @@ class Print{
   }`,{side:T.DoubleSide,depthTest:!screen,depthWrite:!screen},{...u,uMir_:U.uMir,uH0_:U.uH0});
   this.mesh=new T.Mesh(new T.PlaneGeometry(1,1.5).translate(0,.75,0),m);this.mesh.frustumCulled=false;if(screen)this.mesh.renderOrder=50;parent.add(this.mesh);this.mesh.visible=false;this.id=-1
  }
- load(id){if(this.id===id)return this;this.id=id;const [e,m]=MARKS[id];this.u.tex.value=loadMap('g'+String(id).padStart(2,'0')+'.webp');const E=this.u.eyes.value.set(0,0,0,0);if(e[0]){E.x=e[0][0]/1024;E.y=e[0][1]/1536}if(e[1]){E.z=e[1][0]/1024;E.w=e[1][1]/1536}
+ // a number is one of the twenty-eight; a name is a loose piece, such as a hand
+ load(id){if(this.id===id)return this;this.id=id;const [e,m]=MARKS[id]||[[],null];this.u.tex.value=loadMap((typeof id==='number'?'g'+String(id).padStart(2,'0'):id)+'.webp');const E=this.u.eyes.value.set(0,0,0,0);if(e[0]){E.x=e[0][0]/1024;E.y=e[0][1]/1536}if(e[1]){E.z=e[1][0]/1024;E.w=e[1][1]/1536}
   if(m)this.u.mouth.value.set(m[0]/1024,(m[1]+(m[3]>30?m[3]*.35:0))/1536,m[2]/1024,m[3]/1536);else this.u.mouth.value.set(0,0,0,0);return this}
+ // hold one point of the block (0..1 from its top left corner) against a point in the water
+ pin(p,bx,by,h,roll=0){const o=this.mesh,c=Press.cam.position,k=h/1.5,x=(bx-.5)*k,y=(1-by)*h,ca=C(roll),sa=S(roll),yaw=Math.atan2(c.x-p.x,c.z-p.z),X=x*ca-y*sa,Y=x*sa+y*ca;o.scale.setScalar(k);o.rotation.set(0,yaw,roll,'YXZ');o.position.set(p.x-X*C(yaw),p.y-Y,p.z+X*S(yaw))}
  stand(x,y,z,h){const o=this.mesh;o.scale.setScalar(h/1.5);o.position.set(x,y-h*(1-this.u.base.value),z);const c=Press.cam.position;o.rotation.y=Math.atan2(c.x-x,c.z-z)}
 }
 // Every flash shows you how many of them there are.
@@ -45,7 +48,7 @@ const Crowd=(()=>{
  const N=74,q=new T.InstancedBufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));q.setIndex([0,1,2,0,2,3]);
  const sd=new Float32Array(N*4),r=lcg(414);for(let i=0;i<N;i++){const z=6.5+Math.pow(r(),1.4)*26,x=(r()*2-1)*(2+z*.62);sd.set([Math.abs(x)<1.1&&z<9?x+Math.sign(x||1)*1.6:x,z,.82+.34*r(),r()],i*4)}q.setAttribute('sd',new T.InstancedBufferAttribute(sd,4));q.instanceCount=N;
  const u={amt:{value:0},come:{value:0},eyesOn:{value:0}};
- const m=new T.Mesh(q,glMat(`attribute vec4 sd;uniform float uT,come;varying vec2 st;varying float rn,dz;void main(){rn=sd.w;st=vec2(position.x,position.y);float z=-mix(sd.y,sd.y*.25+1.1,come);dz=-z;float s=sd.z;float y=-.08+.05*sin(uT*.9+sd.w*20.)+position.y*.74*s;vec3 p=vec3(sd.x*mix(1.,.62,come)+position.x*.36*s,y,z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,`varying vec2 st;varying float rn,dz;uniform float amt,eyesOn;
+ const m=new T.Mesh(q,glMat(`attribute vec4 sd;uniform float uT,come,uFog;varying vec2 st;varying float rn,dz;void main(){rn=sd.w;st=vec2(position.x,position.y);float z=-mix(sd.y,sd.y*.25+1.1,come),q=1.;if(uFog>.3){z=-(4.6+(sd.y-6.5)*.34)*mix(1.,.66,come);q=-z/sd.y*1.15;}dz=-z;float s=sd.z;float y=-.08+.05*sin(uT*.9+sd.w*20.)+position.y*.74*s;vec3 p=vec3(sd.x*(uFog>.3?q:mix(1.,.62,come))+position.x*.36*s,y,z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,`varying vec2 st;varying float rn,dz;uniform float amt,eyesOn;
  void main(){if(rn>amt)discard;vec2 p=vec2(st.x*.36,st.y*.74);float lean=(h11(rn*77.)-.5)*.10;p.x-=lean*smoothstep(.2,.7,st.y);
   float hr=step(.42,h11(rn*31.)),hat=step(.80,h11(rn*53.)),nod=(h11(rn*19.)-.5)*.05;p.x-=nod*smoothstep(.40,.6,p.y);
   float head=length((p-vec2(0.,.560))*vec2(1.18,.90))-.098;
@@ -55,6 +58,9 @@ const Crowd=(()=>{
   float brim=max(abs(p.x)-(.655-p.y)*1.75,max(p.y-.655,.570-p.y));
   float d=min(head,sh);d=min(d,mix(9.,hair,hr*(1.-hat)));d=min(d,mix(9.,brim,hat));if(d>.004*ns(st*20.))discard;
   float rim=smoothstep(-.018,-.004,d)*step(st.x,.25)*uFlash;float e=0.;for(int i=-1;i<2;i+=2)e=max(e,smoothstep(.0105,.0070,(1.-.42*eyesOn)*length(p-vec2(float(i)*.034+lean*.35,.560))));
-  gl_FragColor=vec4(max(rim*step(.35,ns(st*vec2(9.,40.))),e*max(eyesOn,uFlash)),0.,1.,.5);}`,{side:T.DoubleSide},u));m.frustumCulled=false;m.visible=false;Press.world.add(m);
+  float pap=max(rim*step(.35,ns(st*vec2(9.,40.))),e*max(eyesOn,uFlash)),id=.5;
+  // in the fog they are what is left of the ink
+  if(uFog>.3){float f=uFog*(1.-exp(-max(0.,dz-1.6)*.155)),k=clamp(1.24-f*1.28,0.,1.)*smoothstep(.02,.44,st.y+.16*(ns(vec2(st.x*5.+rn*30.,rn*9.))-.5));pap=k>.86?0.:carve(p.y+rn,p.x*2.+rn*9.,1.-k,4.);id=k>.86?.5:.04;}
+  gl_FragColor=vec4(pap,0.,1.,id);}`,{side:T.DoubleSide},u));m.frustumCulled=false;m.visible=false;Press.world.add(m);
  return{mesh:m,u}
 })();

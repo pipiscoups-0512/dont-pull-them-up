@@ -10,10 +10,12 @@ window.Bot=(()=>{
  // the bot owns the clock: from here on a frame happens only when it asks for one
  const take=()=>{if(on)return;on=true;if(Game.paused)Game.pause(false);Game.pause=()=>{};window.requestAnimationFrame=f=>{if(f!==Game.frame)f(now);return 0};now=Math.max(now,performance.now())+100;Game.frame(now)};
  const log=[],cfg={react:.45,mistake:0,ring:true,cutGap:.26,lampSpeed:2.2,patience:1,at:3.6};let st={},seen=null;
+ // a page is turned only once it says it can be
+ const turn=dt=>{if(!document.getElementById('next').classList.contains('on')){st.wait=0;return}st.wait=(st.wait||0)+dt;if(st.wait>cfg.patience){In.tap++;st.wait=0}};
  function think(dt){
   const R=Game.R,S=Stage.st;
-  if(Game.mode==='sea'){if(Game.hands==='knock'){st.k=(st.k||0)+dt;if(st.k>.5&&In.knock<3){st.k=0;Game.knockSelf()}}In.haul=Game.hands==='hold';In.skip=true;return}
-  if(!R||R.phase==='gone'){In.haul=false;st.wait=(st.wait||0)+dt;if(st.wait>cfg.patience){In.skip=true;st.wait=0}return}
+  if(Game.mode==='sea'){if(Game.hands==='knock'){st.k=(st.k||0)+dt;if(st.k>.5&&In.knock<3){st.k=0;Game.knockSelf()}}In.haul=Game.hands==='hold';turn(dt);return}
+  if(!R||R.phase==='gone'){In.haul=false;turn(dt);return}
   if(seen!==R){seen=R;st={};log.push({i:R.k.i,who:R.f.name,ghost:R.k.ghost,tells:R.k.tells.join('+')})}
   const p=Stage.project(new V3(S.sub.x,.35,-S.sub.d)),tx=clamp(p.x/innerWidth*2-1,-.98,.98),ty=clamp(p.y/innerHeight*2-1,-.98,.98);
   // sweep the lamp to wherever the voice comes from
@@ -22,15 +24,15 @@ window.Bot=(()=>{
   if(cfg.ring&&!st.rang&&R.d<6.4){st.rang=1;Game.ring()}
   const says=st.say??=(Math.random()<cfg.mistake?!R.k.ghost:R.k.ghost);
   if(R.phase==='climb'||says&&R.d<cfg.at&&!(R.k.self&&R.tries>1)){In.haul=false;st.c=(st.c??0)+dt;if(st.c>(R.cuts?cfg.cutGap:cfg.react)){st.c=0;Game.cut()}return}
-  if(R.phase==='rail'){st.r=(st.r||0)+dt;In.haul=st.r>.9;return}
+  if(R.phase==='rail'){In.haul=true;return}
   // ease off on the crests
-  In.haul=!(R.crest>.42&&R.strain>.45)&&!(st.hold=st.hold?R.strain>.12:R.strain>.6)
+  In.haul=!(R.hot&&R.strain>.45)&&!(st.hold=st.hold?R.strain>.12:R.strain>.6)
  }
  function run(sec,o={}){take();Press.frame=()=>{};const dt=1/60;let t=0;while(t<sec){t+=dt;now+=dt*1000;if(o.bot!==false)think(dt);o.each?.(dt);Game.frame(now);if(o.until&&o.until())break}Press.frame=draw;draw();return+t.toFixed(2)}
  return{take,run,log,cfg}
 })();
 window.wholeNight=async(seed,cfg={},o={},runs=1)=>{
- Object.assign(Save.d,{runs,met:[],folk:[]});Object.assign(Bot.cfg,{react:.45,mistake:0,ring:true,cutGap:.26,lampSpeed:2.2,patience:1,at:3.6},cfg);Bot.take();Bot.log.length=0;
+ Object.assign(Save.d,{runs,wins:runs,met:[],folk:[],read:true});for(const k in Save.d.learnt)delete Save.d.learnt[k];if(!o.teach)for(const k of ['lamp','swell',...RULES.map(r=>r.k)])Save.d.learnt[k]=1;Object.assign(Bot.cfg,{react:.45,mistake:0,ring:true,cutGap:.26,lampSpeed:2.2,patience:1,at:3.6},cfg);Bot.take();Bot.log.length=0;
  Game.start({seed,...o});const N=Game.N,t0=Stage.st.t;Bot.run(.2);
  for(let t=0;t<1500&&Game.mode!=='end';t+=60){Bot.run(60,{until:()=>Game.mode==='end'});await new Promise(r=>setTimeout(r))}
  return{seed,end:Game.mode==='end'?document.getElementById('end').dataset.kind:'卡住了：'+Game.mode,seconds:Math.round(Stage.st.t-t0),ropes:N.res.join(' '),saved:N.saved.length,wrong:N.wrong.length,lost:N.lost,flames:N.flames,errors:window.ERR||0}

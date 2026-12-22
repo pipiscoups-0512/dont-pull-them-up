@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 TOKEN = re.compile(r"@@([.\w]+)@@")
 PLACES = [ROOT / "assets", ROOT, ROOT / "sets"]
 # 夜里会用到的画和声音，名字与代码里 asset() / bytes() 的参数一致
-SOUNDS = ["waves.mp3", "score.mp3", "cut1.mp3", "cut2.mp3", "cut3.mp3", "cry4.mp3", "cry9.mp3"]
+SOUNDS = ["waves.mp3", "air.mp3", "night.mp3", "far.mp3", "dawn.mp3", "cut1.mp3", "cut2.mp3", "cut3.mp3", "cry4.mp3", "cry9.mp3"]
 SOUNDS += [f"{kind}16_{i}.mp3" for kind in ("reveal", "strike") for i in range(8)]
 
 

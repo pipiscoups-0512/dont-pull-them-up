@@ -15,7 +15,7 @@ class Plate{
    float n=ns(vec2(p.x*30.*asp,p.y*150.))*.70+ns(p*vec2(70.,96.))*.30;float g=on;
    if(useId>.5){int k=int(floor(texture2D(ids,p).r*255./16.+.5));for(int i=0;i<14;i++)if(i==k)g*=who[i];}
    // a small block has no frame: its cuts run out before the wood does
-   if(rag>0.){float sd=min(p.x,1.-p.x);g*=mix(1.,smoothstep(.0,.055,sd-.10*ns(vec2(p.y*40.,3.))),smoothstep(.62,.40,p.y))*smoothstep(0.,.07,p.y-.09*ns(vec2(p.x*30.,7.)));}
+   if(rag>1.5){vec2 q=min(p,1.-p)*vec2(asp,1.);g*=smoothstep(0.,.05,min(q.x,q.y)-.06*ns(p*vec2(34.*asp,46.)));}else if(rag>0.){float sd=min(p.x,1.-p.x);g*=mix(1.,smoothstep(.0,.055,sd-.10*ns(vec2(p.y*40.,3.))),smoothstep(.62,.40,p.y))*smoothstep(0.,.07,p.y-.09*ns(vec2(p.x*30.,7.)));}
    L*=g;float k=smoothstep(n*.82,n*.82+.12,L);pap*=k;red*=smoothstep(n*.5,n*.5+.12,L);
    gl_FragColor=vec4(pap,red,1.,ID);
   }`,{depthTest:false,depthWrite:false},this.u));

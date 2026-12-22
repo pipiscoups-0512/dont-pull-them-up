@@ -1,7 +1,10 @@
-// Most of what you hear is made here: iron, rope, water, breath, a radio that never quite says the words.
+// Everything you hear is made here or cut from recordings: iron, rope, water, breath, a whistle in the dark, a telegraph key.
+// Nobody speaks. The words are on the page; what you hear is only what a cold night would let through.
+// While there is somebody on the rope there is no music: you have to hear them. It belongs to the menu, the story, the pages
+// between the watches, the last rope and the morning.
 // Positions are in the same space as the picture, so a voice behind you is behind you.
 const Sound=(()=>{
- let ac=null,on=true,out,comp,wet,low,buses={},B={},clips={},amb={},live=new Set(),beat={t:0,rate:0,gain:0},drip=2,groan=6,lap=1.5;
+ let ac=null,on=true,out,comp,wet,low,buses={},B={},clips={},amb={},live=new Set(),beat={t:0,rate:0,gain:0},drip=2,groan=6,lap=1.5,shake=2;
  const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
  const buf=(name,dur,fn,ch=1)=>{const n=Math.ceil(dur*ac.sampleRate),b=ac.createBuffer(ch,n,ac.sampleRate);for(let c=0;c<ch;c++){const d=b.getChannelData(c);fn(d,ac.sampleRate,c)}(B[name]??=[]).push(b);return b};
  // small resonator bank: every struck object is a few decaying modes plus a burst of noise
@@ -28,17 +31,30 @@ const Sound=(()=>{
   buf('puff',.8,d=>{let l=0,b=0;for(let i=0;i<d.length;i++){const t=i/sr,w=Math.random()*2-1;l+=(.05+.35*Math.exp(-t*9))*(w-l);b+=.04*(l-b);d[i]=(l-b)*Math.sin(Math.min(1,t/.05)*PI/2)*Math.exp(-t*6.5)*1.6}});
   buf('heart',.62,d=>{for(let i=0;i<d.length;i++){const t=i/sr,a=Math.exp(-t*17)*Math.sin(2*PI*(52-20*t)*t),u=t-.23,b=u>0?.72*Math.exp(-u*20)*Math.sin(2*PI*(46-16*u)*u):0;d[i]=(a+b)*1.1*Math.min(1,i/90)}});
   buf('breath',1.7,d=>{let l=0,h=0;for(let i=0;i<d.length;i++){const t=i/sr,w=Math.random()*2-1,e=Math.pow(Math.sin(PI*Math.min(1,t/1.7)),1.5);l+=(.10+.13*e)*(w-l);h+=.055*(l-h);d[i]=(l-h)*e*1.5}});
-  // the people sitting behind you: a cough, a shiver, wet cloth
-  for(let j=0;j<3;j++)buf('cough',.75,d=>{const f=rnd(120,210),gap=rnd(.24,.34);let l=0,h=0;for(let i=0;i<d.length;i++){const t=i/sr,w=Math.random()*2-1;let e=0,ph=0;for(const [k,g] of [[.01,1],[gap,.7]]){const u=t-k;if(u>0){e+=g*Math.exp(-u*19)*Math.min(1,u*260);ph=u}}l+=(.16+.10*e)*(w-l);h+=.03*(l-h);d[i]=((l-h)*1.9+.34*Math.sin(2*PI*(f-120*ph)*ph)*(.6+.4*w))*e*.8}});
-  for(let j=0;j<2;j++)buf('shiver',1.3,d=>{let l=0,h=0;for(let i=0;i<d.length;i++){const t=i/sr,w=Math.random()*2-1,e=Math.pow(Math.sin(PI*t/1.3),1.3)*(.35+.65*Math.pow(Math.abs(Math.sin(2*PI*(5.2+j)*t)),2));l+=(.10+.20*e)*(w-l);h+=.05*(l-h);d[i]=(l-h)*e*1.5}});
-  for(let j=0;j<2;j++)buf('cloth',.6,d=>{let l=0,h=0;for(let i=0;i<d.length;i++){const t=i/sr,w=Math.random()*2-1,e=Math.pow(Math.sin(PI*t/.6),2)*(.6+.4*Math.sin(t*61+j));l+=.34*(w-l);h+=.12*(l-h);d[i]=(l-h)*e*.9}});
+  // two poles that ring at a given pitch: enough to turn plain air into a mouth
+  const reso=(d,src,f,bw,g)=>{let a=0,b=0,A=0,B=0,K=0;for(let i=0;i<d.length;i++){if(!(i&63)){const t=i/sr,w=typeof bw==='function'?bw(t):bw,r=Math.exp(-PI*w/sr);B=2*r*Math.cos(2*PI*(typeof f==='function'?f(t):f)/sr);K=-r*r;A=(1-r*r)/2}const y=A*(src[i]-(i>1?src[i-2]:0))+B*a+K*b;b=a;a=y;d[i]+=y*(typeof g==='function'?g(i/sr):g)}};
+  const air=n=>Float32Array.from({length:n},()=>Math.random()*2-1),level=(d,p)=>{let m=1e-6;for(const v of d)m=Math.max(m,Math.abs(v));for(let i=0;i<d.length;i++)d[i]*=p/m},line=(...k)=>t=>{for(let i=1;i<k.length;i++)if(t<k[i][0]){const [a,x]=k[i-1],[b,y]=k[i],u=clamp((t-a)/(b-a));return x+(y-x)*u*u*(3-2*u)}return k[k.length-1][1]};
+  // the pea whistle tied to every life ring: two chambers a shade apart, and a cork ball that stutters the air
+  for(let j=0;j<4;j++)buf('whistle',[.62,.44,.78,.50][j],d=>{const D=d.length/sr,f=2790+rnd(-60,90),n=air(d.length),br=new Float32Array(d.length);reso(br,n,3100,900,1);let p1=0,p2=0,pe=0;for(let i=0;i<d.length;i++){const t=i/sr,u=t/D,blow=Math.min(1,t/.035)*Math.pow(Math.max(0,1-Math.pow(u,5)),1.2)*(.82+.18*Math.sin(PI*u)),r=21+15*Math.min(1,t/.12)+2*Math.sin(t*31+j);pe+=2*PI*r/sr;const pea=.60+.40*Math.tanh(1.8*Math.sin(pe)),k=f*(.955+.045*Math.min(1,blow*1.2))*(1+.010*Math.sin(pe+.6));p1+=2*PI*k/sr;p2+=2*PI*k*1.052/sr;d[i]=blow*(pea*(.50*Math.sin(p1)+.36*Math.sin(p2)+.05*Math.sin(2*p1))+br[i]*.9*(.5+.5*pea))}level(d,.8)});
+  // somebody very cold, trying to talk: a short breath in, a long shaking one out
+  for(let j=0;j<5;j++)buf('gasp',1.35,d=>{const n=air(d.length),a=.26+.05*j%.1,g=line([0,0],[.06,.5],[a,.62],[a+.05,0],[a+.12,0],[a+.20,1],[a+.55,.55],[1.2,.06],[1.35,0]),tr=t=>t<a+.1?1:.62+.38*Math.sin(2*PI*(7.2+j*.5)*t+Math.sin(t*9));const inn=t=>t<a+.08;reso(d,n,t=>inn(t)?1250:620-90*t,t=>inn(t)?260:190,t=>g(t)*tr(t));reso(d,n,t=>inn(t)?2350:1480,t=>inn(t)?320:260,t=>g(t)*tr(t)*(inn(t)?.9:.62));reso(d,n,t=>inn(t)?3900:2750,420,t=>g(t)*tr(t)*(inn(t)?.6:.30));level(d,.8)});
+  for(let j=0;j<3;j++)buf('teeth',.85,d=>{let t=.02;while(t<.78){const k=Math.floor(t*sr),g=rnd(.35,1)*Math.sin(PI*Math.min(1,t/.8+.12)),f=rnd(2300,2900);for(let i=0;i<700&&k+i<d.length;i++){const u=i/sr;d[k+i]+=g*(Math.sin(2*PI*f*u)*Math.exp(-u*620)+.6*Math.sin(2*PI*f*1.73*u)*Math.exp(-u*820)+.5*(Math.random()*2-1)*Math.exp(-u*1500))}t+=rnd(.075,.115)}level(d,.7)});
+  // the only word anyone says all night, and it is made of nothing but air: a, hai
+  for(let j=0;j<2;j++)buf('whisper',1.5,d=>{const n=air(d.length),k=j?1.06:1,g=line([0,0],[.07,.75],[.30,.80],[.40,.16],[.50,.34],[.60,1],[.82,.85],[1.12,.42],[1.45,0]);reso(d,n,line([0,880*k],[.34,900*k],[.44,1000*k],[.62,920*k],[.80,820*k],[1.02,470*k],[1.5,430*k]),150,t=>g(t)*.8);reso(d,n,line([0,1360*k],[.34,1340*k],[.44,1500*k],[.62,1420*k],[.80,1620*k],[1.02,2150*k],[1.5,2200*k]),190,t=>g(t));reso(d,n,line([0,2650*k],[.44,2500*k],[.8,2650*k],[1.05,2950*k],[1.5,2950*k]),260,t=>g(t)*.78);reso(d,n,3900*k,420,t=>g(t)*.55);reso(d,n,1750,900,line([0,0],[.36,0],[.43,.75],[.52,.5],[.60,0],[1.5,0]));level(d,.85)});
+  // seven silk strings, C D F G A c d
+  [65.41,73.42,87.31,98,110,130.81,146.83].forEach((f,q)=>buf('qin'+q,5.2,d=>{const N=sr/f-.5,M=Math.floor(N),fr=N-M,r=new Float32Array(M+1);let l=0;for(let i=0;i<=M;i++){l+=.30*((Math.random()*2-1)-l);r[i]=l}const at=Math.floor(M*.13);const r0=r.slice();for(let i=0;i<=M;i++)r[i]=r0[i]-r0[(i+at)%(M+1)]*.9;let p=0,y=0;const lose=Math.pow(.001,1/(f*(5.6-q*.22)));for(let i=0;i<d.length;i++){const a=r[p],b=r[(p+1)%(M+1)],v=a*(1-fr)+b*fr;y+=(.58-.018*q)*(v-y);r[p]=y*lose;p=(p+1)%(M+1);const t=i/sr;d[i]=v*Math.min(1,i/30)+(Math.random()*2-1)*.05*Math.exp(-t*130)}const b=new Float32Array(d.length);reso(b,d,172,60,.6);reso(b,d,318,110,.35);for(let i=0;i<d.length;i++)d[i]=(d[i]+b[i])*Math.min(1,(d.length-i)/(sr*.4));level(d,.8)}));
+  buf('page',.46,d=>{const n=air(d.length),g=t=>(Math.exp(-Math.pow((t-.10)/.045,2))+.75*Math.exp(-Math.pow((t-.27)/.060,2)))*(.55+.45*Math.sin(t*410+Math.sin(t*97)*3));reso(d,n,2300,1500,g);reso(d,n,5200,2600,t=>g(t)*.7);reso(d,n,620,500,t=>g(t)*.35);level(d,.6)});
+  buf('brush',.62,d=>{const n=air(d.length),g=t=>Math.pow(Math.sin(PI*Math.min(1,t/.6)),.7)*(.6+.4*Math.sin(t*173+Math.sin(t*41)*2));reso(d,n,t=>1500-900*t,700,g);reso(d,n,3600,1800,t=>g(t)*.35);level(d,.6)});
+  // rain is not a hiss. it is ten thousand separate small things, on water and on wood
+  buf('rain',7,(d,_,c)=>{const n=d.length,put=(k,len,fn)=>{for(let i=0;i<len;i++)d[(k+i)%n]+=fn(i/sr)};for(let q=0;q<2600;q++){const k=Math.floor(rnd()*n),g=.05+.30*Math.pow(rnd(),5),f=rnd(1300,5200),z=rnd(500,1300);put(k,900,u=>g*(Math.random()*2-1)*Math.exp(-u*z)*.9+g*.4*Math.sin(2*PI*f*u)*Math.exp(-u*z*.7))}for(let q=0;q<230;q++){const k=Math.floor(rnd()*n),g=.03+.10*rnd()*rnd(),f=rnd(500,1500);put(k,2600,u=>g*Math.sin(2*PI*(f+f*3.2*u)*u)*Math.exp(-u*55)*Math.min(1,u*900))}let l=0,h=0;const w=air(n);for(let i=0;i<n*2;i++){l+=.20*(w[i%n]-l);h+=.03*(l-h);if(i>=n)d[i-n]+=(l-h)*.085}},2);
   buf('thunder',4.5,d=>{let a=0,b=0;const cr=Array.from({length:14},()=>[rnd()*rnd()*1.6,rnd(.3,1)]);for(let i=0;i<d.length;i++){const t=i/sr,w=Math.random()*2-1;let e=Math.exp(-t*1.0)*.55;for(const [k,g] of cr)if(t>k)e+=g*Math.exp(-(t-k)*9)*.7;a+=(.012+.16*Math.exp(-t*2.6))*(w-a);b+=.3*(a-b);d[i]=b*e*2.3*Math.min(1,t*60)}});
   buf('static',3,d=>{for(let i=0;i<d.length;i++){const t=i/sr;d[i]=(Math.random()*2-1)*(.33+.22*Math.sin(t*2.1)*Math.sin(t*5.3+1))+(Math.random()<.0009?rnd(-1,1):0)}});
   buf('squelch',.16,d=>{for(let i=0;i<d.length;i++){const t=i/sr;d[i]=(Math.random()*2-1)*.7*Math.exp(-t*22)+(i<40?.6:0)}});
   // a short, dead, low-ceilinged space: open water at night gives almost nothing back
   const ir=ac.createBuffer(2,sr*2.4,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const t=i/sr;l+=(.30*Math.exp(-t*1.4)+.02)*((Math.random()*2-1)-l);d[i]=l*Math.exp(-t*2.7)*(t<.012?t/.012:1)}}return ir
  }
- const decode=async(name,file)=>{clips[name]=await ac.decodeAudioData(await bytes(file))};
+ // the recordings came at all sorts of levels; each is brought to the loudness its moment needs
+ const lev={},decode=async(name,file,db)=>{const b=clips[name]=await ac.decodeAudioData(await bytes(file));if(db===undefined)return;const d=b.getChannelData(0),w=Math.floor(b.sampleRate*.2);let top=1e-9;for(let i=0;i+w<=d.length;i+=w>>2){let e=0;for(let j=0;j<w;j+=3)e+=d[i+j]*d[i+j];top=Math.max(top,e*3/w)}lev[name]=clamp(Math.pow(10,db/20)/Math.sqrt(top),.4,4)};
  function gain(v,to){const g=ac.createGain();g.gain.value=v;g.connect(to);return g}
  function filt(type,f,q,to){const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(to);return b}
  function loop(b,to,rate=1,off=0){const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;s.connect(to);s.start(0,off);return s}
@@ -57,80 +73,82 @@ const Sound=(()=>{
   const b=buses.bed;
   amb.wind=gain(.05,b);amb.windF=filt('bandpass',360,.8,amb.wind);loop(B.brown[0],amb.windF,1.7);
   amb.gust=gain(.0,b);amb.gustF=filt('bandpass',900,2.6,amb.gust);loop(B.white[0],amb.gustF,.8,1);
-  amb.rain=gain(0,b);const rf=filt('highpass',1700,.3,amb.rain);loop(B.white[0],rf,1,.4);amb.rainL=gain(0,b);loop(B.brown[0],filt('lowpass',900,.3,amb.rainL),2.6);
+  amb.rain=gain(0,b);loop(B.rain[0],filt('lowpass',7200,.3,amb.rain),1,.4);amb.rainL=gain(0,b);loop(B.brown[0],filt('lowpass',520,.3,amb.rainL),2.2);
   amb.creak=gain(0,buses.fx);amb.creakS=loop(B.creak[0],filt('bandpass',820,.6,amb.creak),1);
   amb.wheel=gain(0,buses.fx);loop(B.brown[0],filt('bandpass',210,1.2,amb.wheel),3);
   amb.radio=gain(0,buses.radio);const rb=filt('bandpass',1700,.9,amb.radio);loop(B.static[0],rb);
   // the bottom of the sea: two tones that almost agree
   amb.dread=gain(0,b);for(const f of [41.2,43.1,61.9]){const o=ac.createOscillator(),g=gain(f>60?.25:.5,amb.dread);o.type='sine';o.frequency.value=f;o.connect(g);o.start()}amb.dreadN=gain(.5,amb.dread);loop(B.brown[0],filt('lowpass',130,3,amb.dreadN),.7);
-  amb.high=gain(0,b);for(const f of [1244.5,1250.8,1870]){const o=ac.createOscillator(),g=gain(f>1500?.3:.5,amb.high);o.type='sine';o.frequency.value=f;o.connect(g);o.start()}
-  const L=[];L.push(decode('waves','waves.mp3').then(()=>{amb.sea=gain(.55,b);loop(clips.waves,amb.sea,1,rnd(40))}),decode('air','score.mp3').then(()=>{amb.air=gain(.20,b);loop(clips.air,amb.air)}));
-  for(let i=1;i<4;i++)L.push(decode('cut'+i,'cut'+i+'.mp3'));for(let i=0;i<8;i++){L.push(decode('rv'+i,'reveal16_'+i+'.mp3'),decode('st'+i,'strike16_'+i+'.mp3'))}L.push(decode('cry4','cry4.mp3'),decode('cry9','cry9.mp3'));
+  if(tune)begin_(tune);
+  const L=[];L.push(decode('waves','waves.mp3').then(()=>{amb.sea=gain(.55,b);loop(clips.waves,amb.sea,1,rnd(40))}),decode('air','air.mp3').then(()=>{amb.air=gain(.08,b);loop(clips.air,amb.air)}));
+  for(let i=1;i<4;i++)L.push(decode('cut'+i,'cut'+i+'.mp3',-20));for(let i=0;i<8;i++){L.push(decode('rv'+i,'reveal16_'+i+'.mp3',-14),decode('st'+i,'strike16_'+i+'.mp3',-12.5))}L.push(decode('cry4','cry4.mp3'),decode('cry9','cry9.mp3'));
   await Promise.allSettled(L)
  }
  const ok=()=>ac&&on&&ac.state==='running';
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  function pan(p,bus,send=.25){const n=ac.createPanner();n.panningModel='HRTF';n.distanceModel='inverse';n.refDistance=1.4;n.rolloffFactor=.75;n.positionX.value=p[0];n.positionY.value=p[1];n.positionZ.value=p[2];n.connect(buses[bus]);if(send){const s=gain(send,wet);n.connect(s)}return n}
  // play one of the made buffers; p is a position in the picture, null for something in your own hands
- function hit(name,g=1,p=null,rate=1,o={}){if(!ok())return;const b=typeof name==='string'?(B[name]?pick(B[name]):clips[name]):name;if(!b)return;const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const bus=o.bus||'fx';let to=p?pan(p,bus,o.send??.25):buses[bus];if(!p&&o.send)to=(()=>{const m=gain(1,buses[bus]);m.connect(gain(o.send,wet));return m})();const a=gain(g,to);let n=a;if(o.lp)n=filt('lowpass',o.lp,.5,a);s.connect(n);const t=ac.currentTime+(o.at||0);if(o.fade)a.gain.setTargetAtTime(0,t+o.fade,.10);s.start(t,o.off||0);live.add(s);s.onended=()=>live.delete(s);return s}
- const VOW={a:[800,1250,2600],e:[520,1800,2500],i:[300,2250,3000],o:[480,900,2500],u:[330,760,2400],ei:[430,2000,2700],ng:[260,1100,2300]};
- const KIND={m:[128,1],f:[212,1.16],o:[104,.96],a:[186,1.12],k:[262,1.26],g:[84,.90]};
- // no throat holds a note still: a slow random drift, and less buzz than a bare oscillator
- function throat(f0,to,wob=.022){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f0;const j=ac.createBufferSource();j.buffer=B.brown[0];j.loop=true;j.playbackRate.value=.006;j.connect(gain(f0*wob*5,o.frequency));const l=filt('lowpass',f0*5.5,.3,to),h=gain(.52,to);o.connect(gain(.80,l));o.connect(h);return{o,j}}
- // a vowel sung through a throat made of three filters
- function call(kind,p,o={}){
-  if(!ok())return;const [f0,sc]=KIND[kind]||KIND.m,t0=ac.currentTime+(o.at||0),seq=o.seq||[['ei',.28,1.12],['a',.62,1.0]],vol=o.gain??.5,dest=gain(vol,pan(p,'voice',o.send??.55));let t=t0;
-  const env=ac.createGain();env.gain.value=0;const {o:src,j:jit}=throat(f0,env,.03);const vib=ac.createOscillator(),vg=gain(f0*.018,src.frequency);vib.frequency.value=5.3;vib.connect(vg);const nz=ac.createBufferSource();nz.buffer=B.white[0];nz.loop=true;const ng=gain(o.breath??.17,env);nz.connect(ng);
-  const fs=[0,1,2].map(i=>{const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=[7,9,9][i];b.frequency.value=VOW[seq[0][0]][i]*sc;env.connect(b);b.connect(gain([1,.62,.28][i]*2.6,dest));return b});
-  src.frequency.setValueAtTime(f0*seq[0][2],t);env.gain.setValueAtTime(0,t);
-  for(const [v,d,k,sil] of seq){fs.forEach((b,i)=>b.frequency.setTargetAtTime(VOW[v][i]*sc,t,.045));src.frequency.setTargetAtTime(f0*k,t,.07);env.gain.setTargetAtTime(sil?0:.34,t,.03);env.gain.setTargetAtTime(sil?0:.20,t+d*.6,.08);t+=d}
-  if(o.fall)src.frequency.setTargetAtTime(f0*o.fall,t-.2,.16);env.gain.setTargetAtTime(0,t,.07);for(const s of [src,vib,nz,jit]){s.start(t0);s.stop(t+.5);live.add(s);s.onended=()=>live.delete(s)}return t-t0
- }
- // speech reduced to its rhythm: one syllable for each character, tones and all
- function murmur(text,o={}){
-  if(!ok())return 0;const mode=o.mode||'radio',t0=ac.currentTime+(o.at||0),kind=KIND[o.kind||'m'],step=o.step||(mode==='radio'?.155:mode==='whisper'?.19:.17);let t=t0+.05;
-  const dest=mode==='radio'?(()=>{const g=gain(o.gain??.55,buses.radio),h=filt('highpass',480,.7,g),l=filt('lowpass',2700,.9,h),ws=ac.createWaveShaper();const c=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;c[i]=Math.tanh(x*3.4)}ws.curve=c;ws.connect(l);return ws})():gain(o.gain??.5,pan(o.p||[0,1.3,.7],'voice',mode==='whisper'?.12:.35));
-  const nz=ac.createBufferSource();nz.buffer=B.white[0];nz.loop=true;nz.playbackRate.value=.9;const env=ac.createGain();env.gain.value=0;const {o:src,j:jit}=throat(kind[0],gain(mode==='whisper'?0:mode==='radio'?.9:.72,env),.03);const nv=gain(mode==='whisper'?.9:mode==='radio'?.06:.20,env);nz.connect(nv);
-  const hs=ac.createGain();hs.gain.value=0;const hf=filt('highpass',mode==='radio'?1500:3200,.6,hs);nz.connect(hf);hs.connect(dest);
-  const fs=[0,1,2].map(i=>{const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=mode==='whisper'?5:7;env.connect(b);b.connect(gain([1,.7,.35][i]*(mode==='whisper'?2.2:2.0),dest));return b});
-  const keys=Object.keys(VOW);let h=0;for(const ch of text){if('，。…？！、—：“”‘’· '.includes(ch)){t+=ch==='…'?.20:step*(ch==='，'||ch==='、'?1.0:1.9);continue}h=ch.charCodeAt(0);const v=VOW[keys[h%keys.length]],tone=h%4,d=step*(.82+.36*((h*7)%10)/10);const c=[[1.16,1.16],[.94,1.18],[.92,.80],[1.24,.84]][tone];
-   src.frequency.setValueAtTime(kind[0]*c[0],t);src.frequency.linearRampToValueAtTime(kind[0]*c[1],t+d);fs.forEach((b,i)=>b.frequency.setTargetAtTime(v[i]*kind[1],t,.018));
-   if((h>>3)%3){hs.gain.setTargetAtTime(mode==='whisper'?.35:.16,t-.01,.006);hs.gain.setTargetAtTime(0,t+.026,.012)}env.gain.setTargetAtTime(.5,t+.02,.014);env.gain.setTargetAtTime(.05,t+d*.72,.022);t+=d}
-  env.gain.setTargetAtTime(0,t,.03);for(const s of [src,nz,jit]){s.start(t0);s.stop(t+.3);live.add(s);s.onended=()=>live.delete(s)}return t-t0
- }
+ function hit(name,g=1,p=null,rate=1,o={}){if(!ok())return;const b=typeof name==='string'?(B[name]?pick(B[name]):clips[name]):name;if(!b)return;const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const bus=o.bus||'fx';let to=p?pan(p,bus,o.send??.25):buses[bus];if(!p&&o.send)to=(()=>{const m=gain(1,buses[bus]);m.connect(gain(o.send,wet));return m})();const a=gain(g*(lev[name]||1),to);let n=a;if(o.lp)n=filt('lowpass',o.lp,.5,a);s.connect(n);const t=ac.currentTime+(o.at||0);if(o.fade)a.gain.setTargetAtTime(0,t+o.fade,.10);s.start(t,o.off||0);live.add(s);s.onended=()=>live.delete(s);return s}
+ // from far off: a whistle, twice, and somebody beating the water
+ function whistle(p,g=1){g*=1+gale;hit('whistle',.62*g,p,rnd(.97,1.03),{bus:'voice',send:.75,lp:3900});hit('whistle',.54*g,p,rnd(.97,1.03),{bus:'voice',send:.75,lp:3900,at:rnd(.72,.9)});hit('splash',.16*g,p,rnd(.9,1.3),{send:.3,at:rnd(.1,.5)})}
+ // close by: breath, once for every dozen characters, and teeth
+ const RATE={m:.94,o:.88,f:1.10,a:1.02,k:1.22};
+ function gasp(kind,p,g=1,n=8){const r=RATE[kind]||1;for(let i=0;i<Math.min(3,Math.ceil(n/12));i++)hit('gasp',.42*g*(1-.2*i),p,r*rnd(.95,1.06),{bus:'voice',send:.10,at:i*1.15});if(Math.random()<.5)hit('teeth',.13*g,p,r*rnd(.95,1.1),{bus:'voice',send:.05,at:.35+rnd(.5)})}
+ const whisper=(p,g=1)=>hit('whisper',.80*g,p,rnd(.94,1.02),{bus:'voice',send:.12});
+ // a telegraph key: two to four marks for a character. returns how long it took, so the pen can keep up
+ function key(ch){if('，。…？！—、 '.includes(ch))return ch==='…'||ch==='—'?.16:.24;const c=ch.charCodeAt(0),n=2+c%3;let t=0;const go=ok()?ac.currentTime+.01:0;let g,o;if(go){g=gain(0,buses.radio);o=ac.createOscillator();o.type='triangle';o.frequency.value=712;const lp=filt('bandpass',900,.8,g);o.connect(lp);o.start(go)}
+  for(let i=0;i<n;i++){const d=(c>>(i+2))&1?.092:.036;if(go){g.gain.setTargetAtTime(.085,go+t,.003);g.gain.setTargetAtTime(0,go+t+d,.004)}t+=d+.034}if(go){o.stop(go+t+.05);live.add(o);o.onended=()=>live.delete(o)}return t+.05}
+ // a few plucked strings, sliding up into the note the way a left thumb does
+ function qin(notes,g=.45,gap=.4){if(!ok())return;[].concat(notes).forEach((q,i)=>{const h=hit('qin'+q,g*(1-.12*i),null,1,{bus:'music',send:.40,at:i*gap});if(h){const t=ac.currentTime+i*gap,k=i%2?.89:.944;h.playbackRate.setValueAtTime(k,t);h.playbackRate.setTargetAtTime(1,t+.05,.055);for(let j=0;j<7;j++)h.playbackRate.setTargetAtTime(1+(j%2?-.0045:.0045)*(1-j/8),t+.6+j*.13,.04)}})}
  // the last chord: everyone who takes hold of the rope brings one note
  let choir_=[];const CHORD=[110,164.8,220,277.2,329.6,440,493.9,554.4,659.3,740,880,987.8];
  function choir(i){if(!ok())return;const f=CHORD[i%12],t=ac.currentTime,g=gain(0,buses.music);g.connect(gain(.9,wet));const lp=filt('lowpass',Math.min(2600,f*3),.4,g),bp=filt('bandpass',f<300?420:760,1.4,gain(1.3,g)),os=[-5,4].map(c=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c+rnd(-2,2);o.connect(gain(.22,lp));o.connect(gain(.42,bp));const v=ac.createOscillator();v.frequency.value=rnd(4.4,5.4);v.connect(gain(f*.004,o.frequency));o.start(t);v.start(t);return[o,v]}).flat();g.gain.setTargetAtTime(f>600?.036:.062,t,.55);choir_.push({g,os,f})}
  function choirOut(d=6,fall){if(!ac)return;const t=ac.currentTime;for(const v of choir_){v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,d/3.2);if(fall)v.os.forEach((o,i)=>i%2||o.frequency.setTargetAtTime(v.f*.47,t,.55));for(const o of v.os)o.stop(t+d*2)}choir_=[]}
+ // the one tune in the game is the boatman's own, a xiao and a guqin. it is heard where the story is told, and it is gone the moment somebody
+ // in the water needs listening to. it does not loop: it ends, there is only the sea for a while, and then it may begin again
+ const TUNE={night:'night.mp3',far:'far.mp3',dawn:'dawn.mp3'},tunes={};let tune=null,tuneOn=true,tuneNow=0;
+ function theme(name,o={}){
+  const was=tune;if(!name){tune=null;tuneNow=0;if(was)leave(was,o.fade??2);return}
+  if(was&&was.name===name&&!o.at&&!o.again&&(was.o.rate||1)===(o.rate||1)){was.o=o;if(was.g)was.g.gain.setTargetAtTime(tuneOn?o.gain??.6:0,ac.currentTime,(o.fade??2)/3);return}
+  if(was)leave(was,1.2);const me=tune={name,o};if(ac)begin_(me)}
+ function leave(q,d){clearTimeout(q.next);if(!q.g||!ac)return;const t=ac.currentTime;q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(0,t,Math.max(.012,d/4));if(q.s)try{q.s.onended=null;q.s.stop(t+Math.max(.08,d*1.6))}catch{}}
+ async function begin_(q){
+  try{tunes[q.name]??=ac.decodeAudioData(await bytes(TUNE[q.name]));q.b=await tunes[q.name]}catch{return}
+  if(tune!==q||q.s)return;const o=q.o,t=ac.currentTime,g=q.g=gain(0,buses.music);let to=g;
+  if(o.far)g.connect(gain(o.far,wet));if(o.lp)to=filt('lowpass',o.lp,.4,g);
+  g.gain.setTargetAtTime(tuneOn?o.gain??.6:0,t,(o.fade??2)/3);tuneNow=1;play_(q,to,o.at||0)}
+ function play_(q,to,at){const s=q.s=ac.createBufferSource();s.buffer=q.b;s.playbackRate.value=q.o.rate||1;s.connect(to);s.start(ac.currentTime,at);s.onended=()=>{if(tune===q&&!q.o.once)q.next=setTimeout(()=>{if(tune===q)play_(q,to,0)},9000)}}
  function duck(v,hold=.3,back=.9){if(!ac)return;const g=buses.bed.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(v,t,.012);g.setTargetAtTime(1,t+hold,back/3)}
- let teeth=0,quiet=0,crew=8;
+ let teeth=0,quiet=0,gale=0;
  function update(dt,s){
   if(!ok())return;const t=ac.currentTime,T_=(p,v,k=.12)=>p.setTargetAtTime(v,t,k),st=s.st;
   const L=ac.listener,y=s.yaw||0;if(L.forwardX){L.forwardX.value=-Math.sin(y);L.forwardY.value=0;L.forwardZ.value=-Math.cos(y);L.positionY.value=1.28}else L.setOrientation(-Math.sin(y),0,-Math.cos(y),0,1,0);
-  const storm=clamp((st.sea.h-1)*1.1),fog=st.fog;
+  const storm=gale=clamp((st.sea.h-1)*1.1),fog=st.fog;
   T_(amb.wind.gain,(.10+.34*storm)*(1-.85*fog)*(1+.35*Math.sin(st.t*.43)));T_(amb.windF.frequency,300+260*storm+90*Math.sin(st.t*.31));T_(amb.gust.gain,.030*storm*Math.max(0,Math.sin(st.t*.37)*Math.sin(st.t*.93+1)));T_(amb.gustF.frequency,760+420*Math.sin(st.t*.21)*Math.sin(st.t*.53));
-  T_(amb.rain.gain,st.rain*.055);T_(amb.rainL.gain,st.rain*.22);if(amb.sea)T_(amb.sea.gain,(.40+.35*storm)*(1-.35*fog));if(amb.air)T_(amb.air.gain,.16+.10*(s.dread||0));
-  T_(buses.radio.gain,s.listen?.22:1,.06);T_(amb.dread.gain,.11*(s.dread||0),.8);T_(amb.high.gain,.010*Math.max(0,(s.dread||0)-.55)*2,1.2);
+  T_(amb.rain.gain,st.rain*.42);T_(amb.rainL.gain,st.rain*.16);if(amb.sea)T_(amb.sea.gain,(.40+.35*storm)*(1-.35*fog));if(amb.air)T_(amb.air.gain,(.05+.07*(s.dread||0))*(1-tuneNow),.9);
+  T_(buses.radio.gain,s.listen?.22:1,.06);T_(amb.dread.gain,.10*(s.dread||0),.8);
   // hands on the winch
-  const v=Math.abs(st.haulV),ten=st.tension;quiet=damp(quiet,s.listen?1:0,s.listen?14:3,dt);const ear=1-.72*quiet;T_(amb.creak.gain,(clamp((ten-.34)*1.5)*.42+st.strain*.35)*ear,.05);T_(amb.creakS.playbackRate,.72+ten*.55+st.strain*.35,.08);T_(amb.wheel.gain,Math.min(1,v*1.3)*.62*ear,.04);
+  const v=Math.abs(st.haulV),ten=st.tension;quiet=damp(quiet,s.listen?1:0,s.listen?14:3,dt);const ear=1-.72*quiet;T_(amb.creak.gain,(clamp((ten-.55)*1.4)*.12+st.strain*.40)*ear,.05);T_(amb.creakS.playbackRate,.72+ten*.55+st.strain*.35,.08);T_(amb.wheel.gain,Math.min(1,v*1.3)*.62*ear,.04);
   const k=Math.floor(Boat.st.ang/(2*PI/16));if(k!==teeth){if(v>.02||Boat.st.free>0)hit('tick',clamp(.24+.34*ten,0,.7)*(Boat.st.free>0?.8:1)*ear,[Boat.winch.position.x,.7,-.85],rnd(.92,1.06)*(1-.10*ten),{send:.06});teeth=k}
-  groan-=dt;if(groan<0){groan=rnd(5,12)/(1+storm*1.5);hit('hull',rnd(.16,.34)*(1+storm*.5),[rnd(-2,2),.3,rnd(.4,2.2)],rnd(.7,1.05),{send:.2})}
-  lap-=dt;if(lap<0){lap=rnd(.8,2.6);hit('splash',rnd(.03,.09),[rnd(-1.6,1.6),.1,-1.1],rnd(.55,.85),{lp:900,send:.05})}
-  if(st.rain>.05){drip-=dt*st.rain;if(drip<0){drip=rnd(.03,.16);hit('drop',rnd(.02,.07),[rnd(-1.4,1.4),.7,rnd(-1.1,.5)],rnd(.7,1.6),{send:.04})}}
-  // the more of them you have brought aboard, the less you are alone back there
-  if(s.crew>0){crew-=dt;if(crew<0){crew=rnd(5,13)/(.55+s.crew*.22);const p=[rnd(-1.7,1.7),rnd(.9,1.3),rnd(.7,2.4)],k=Math.random();if(k<.30)hit('cough',rnd(.10,.20),p,rnd(.85,1.2),{send:.2});else if(k<.62)hit('shiver',rnd(.14,.26),p,rnd(.85,1.2),{send:.1});else hit('cloth',rnd(.10,.2),p,rnd(.7,1.2),{send:.08})}}
+  groan-=dt;if(groan<0){groan=rnd(5,12)/(1+storm*1.5);hit('hull',rnd(.16,.34)*(1+storm*.5),[rnd(-2,2),.3,rnd(.4,2.2)],rnd(.7,1.05),{bus:'bed',send:.1})}
+  lap-=dt;if(lap<0){lap=rnd(.8,2.6);hit('splash',rnd(.03,.09),[rnd(-1.6,1.6),.1,-1.1],rnd(.55,.85),{bus:'bed',lp:900,send:.05})}
+  if(st.rain>.05){drip-=dt*st.rain;if(drip<0){drip=rnd(.03,.16);hit('drop',rnd(.02,.07),[rnd(-1.4,1.4),.7,rnd(-1.1,.5)],rnd(.7,1.6),{bus:'bed',send:.04})}}
+  // the living shiver, and the longer they wait the more you hear it
+  if(s.cold>0){shake-=dt;if(shake<0){shake=rnd(2.6,4.6)-1.4*s.cold;hit('teeth',.10+.20*s.cold,s.at,rnd(.92,1.12),{bus:'voice',send:.05})}}
   if(beat.gain>.02){beat.t-=dt;if(beat.t<=0){beat.t=60/beat.rate;hit('heart',beat.gain)}}
   T_(amb.radio.gain,s.radio?.075:.0,.03)
  }
- const api={start,update,hit,call,murmur,duck,choir,choirOut,get on(){return on},get ready(){return !!ac},get ctx(){return ac},
+ const api={start,update,theme,get tune(){return tune},music(v){tuneOn=v;if(tune?.g)tune.g.gain.setTargetAtTime(v?tune.o.gain??.6:0,ac.currentTime,.3);return v},hit,whistle,gasp,whisper,key,qin,page(){hit('page',.34)},brush(){hit('brush',.5)},duck,choir,choirOut,get on(){return on},get ready(){return !!ac},get ctx(){return ac},
   toggle(v){on=v??!on;if(ac){out.gain.setTargetAtTime(on?.9:0,ac.currentTime,.03);if(on)ac.resume()}return on},
+  // another window is in front: nothing plays behind it
+  rest(v){if(ac){if(v)ac.suspend();else if(on)ac.resume()}},
   hush(v){if(!ac)return;for(const s of live)try{s.stop()}catch{}live.clear();if(v)ac.suspend();else if(on)ac.resume()},
   heart(rate,g){beat.rate=rate;beat.gain=g},muffle(v){if(low)low.frequency.setTargetAtTime(mix(19000,420,Math.pow(v,.45)),ac.currentTime,.09)},
   bell(p){hit('bell',.55,p,1,{send:.7})},knock(p,g=1){hit('knock',.95*g,p,rnd(.96,1.05),{send:.5})},
-  strand(n){hit('blade',.75);hit('strand',.85,[0,.6,-.95],1-.07*n,{send:.12});hit('cut'+(1+n%3),1.3)},
+  strand(n){hit('blade',.75);hit('strand',.85,[0,.6,-.95],1-.07*n,{send:.12});hit('cut'+(1+n%3),1)},
   sever(){hit('snap',1,[0,.6,-.95],1,{send:.4});hit('thud',.55);hit('strand',.7,[0,.5,-1.2],.62,{send:.4,at:.03})},
-  reveal(f,p){hit('rv'+f,1.05,null,1,{send:.25})},strike(f){hit('st'+f,1.25,null,1,{bus:'slam'});hit('thud',.95,null,.8,{bus:'slam'});hit(f%2?'cry4':'cry9',.5,null,rnd(.86,.98),{bus:'slam'})},
+  reveal(f,p){hit('rv'+f,1.05,null,1,{send:.25})},strike(f){hit('st'+f,1,null,1,{bus:'slam'});hit('thud',.95,null,.8,{bus:'slam'});hit(f%2?'cry4':'cry9',.5,null,rnd(.86,.98),{bus:'slam'})},
   foot(p,g=.6){hit('foot',g,p,rnd(.88,1.08),{send:.12})},breath(p,g=.5,r=1){hit('breath',g,p,r,{send:.05})},stamp(){hit('thud',.8,null,1.25);hit('rail',.35,null,.8)},out(){hit('puff',.85,[Boat.lampG.position.x,1.3,-.9],1,{send:.15})},
-  thunder(g=.8,at=.3){hit('thunder',g*.62,null,rnd(.82,1.08),{at,send:.2})},splash(p,g=.5,r=1){hit('splash',g,p,r,{send:.35})},radioClick(){hit('squelch',.35,null,1,{bus:'radio'})}
+  thunder(g=.8,at=.3){hit('thunder',g*.62,null,rnd(.82,1.08),{at,send:.2})},splash(p,g=.5,r=1){hit('splash',g,p,r,{send:.35})},radioClick(){hit('squelch',.20,null,1,{bus:'radio'})}
  };return api
 })();

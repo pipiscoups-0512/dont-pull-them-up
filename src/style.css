@@ -15,7 +15,7 @@ section.on,#dawn.on,#boot{opacity:1;visibility:visible;transition:opacity .45s}
 @keyframes tide{50%{color:var(--paper)}}
 
 /* the pointer is a single cut */
-body[data-mode=play] #sea,body[data-mode=sea] #sea{cursor:none}
+body[data-mode=play] #sea,body[data-mode=sea] #sea{cursor:none}body[data-mode=tale]{cursor:pointer}
 #cur{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;z-index:3}
 #cur::before{content:"";position:absolute;left:-1px;top:-11px;width:2.5px;height:22px;background:var(--paper);transform:rotate(28deg);clip-path:polygon(50% 0,100% 45%,50% 100%,0 55%);mix-blend-mode:difference}
 body[data-mode=play]:not(.touch) #cur{opacity:.85}
@@ -23,25 +23,57 @@ body.bell #cur::before{width:16px;height:16px;left:-8px;top:-8px;border:2px soli
 .touch #cur{display:none}
 
 /* captions are cut out of the block: solid ink, or solid paper once the fog comes in */
-#say,#note,#hint,#radio,#hind{position:fixed;pointer-events:none;opacity:0;transition:opacity .16s;background:var(--in);color:var(--out)}
+#say,#note,#hint,#radio,#hind{pointer-events:none;opacity:0;transition:opacity .16s;background:var(--in);color:var(--out)}#say,#radio,#hind{position:fixed}
 #say.on,#note.on,#hint.on,#radio.on{opacity:1}
 /* somebody standing behind you is only ever at the edge of the page */
 #hind{writing-mode:vertical-rl;bottom:0;left:9vw;font-size:1.32em;line-height:1.5;letter-spacing:.3em;padding:.6em .3em 1.1em;transition:opacity .9s}#hind.r{left:auto;right:19vw}#hind.on{opacity:.92;transition:opacity .25s}
-.fog #say,.fog #note,.fog #hint,.fog #radio,.fog #hind,.fog #hud{--in:var(--paper);--out:var(--ink)}
+.fog #say,.fog #hind,.fog #hud{--in:var(--paper);--out:var(--ink)}
 #say{left:0;top:0;writing-mode:vertical-rl;white-space:pre;font-size:1.32em;line-height:1.5;letter-spacing:.14em;padding:.55em .3em;max-height:62vh}
 .far #say{font-size:1.18em}
 #say.plate{font-size:1.8em}
-#note{left:50%;bottom:13.5%;transform:translateX(-50%);padding:.25em 1.1em;letter-spacing:.18em;font-size:1.15em;white-space:nowrap}
-#hint{left:50%;bottom:calc(4.2vh + var(--safeB));transform:translateX(-50%);padding:.3em 1em;letter-spacing:.14em;white-space:nowrap}
 kbd{font:inherit;display:inline-block;border:1.5px solid currentColor;padding:0 .5em;margin:0 .28em;line-height:1.5}
-#radio{right:calc(5.6em + 2vw);bottom:calc(4.2vh + var(--safeB));padding:.3em .9em;letter-spacing:.12em;display:flex;gap:.9em;max-width:46vw}
+#radio{right:calc(4.6em + 1.6vw);top:calc(max(1.8vh,12px) + var(--safeT));padding:.3em .9em;letter-spacing:.12em;display:flex;gap:.9em;max-width:34vw;min-height:2.35em}
 #radio i{font-style:normal;color:var(--red);flex:none}
+
+/* one place for everything about your hands: what just happened, what to do, the swell, the keys */
+#dock{position:absolute;left:50%;bottom:calc(2.2vh + var(--safeB));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.45em;white-space:nowrap}
+#note{padding:.2em 1em;letter-spacing:.16em;font-size:1.2em}
+#hint{padding:.25em 1em;letter-spacing:.12em;font-size:1.12em}
+#keys{display:none;gap:1.5em;background:var(--in);padding:.2em .9em;font-size:.92em;letter-spacing:.08em}
+body.keys #keys{display:flex}
+#keys span{position:relative;opacity:.86}#keys i{font-style:normal}#keys kbd{margin:0 .5em 0 0}
+#keys span::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:3px;background:var(--red);transform:scaleX(var(--p,0));transform-origin:left}
+#keys .bad{color:var(--red);opacity:1}
+#swell{display:none;align-items:center;gap:.8em;background:var(--in);padding:.12em .8em}
+.swell #swell{display:flex}
+#swell b{position:relative;width:3.4em;text-align:center;letter-spacing:.1em;border:1.5px solid var(--out);line-height:1.6;background:linear-gradient(90deg,var(--red),var(--red)) 0/calc(var(--s,0)*100%) 100% no-repeat}
+#swell.bad b{border-color:var(--red);color:var(--red);background-color:transparent}
+#swell.bad b{background-image:linear-gradient(90deg,var(--out),var(--out))}
+#swell svg{width:15em;height:2em;display:block}
+#swell .w{fill:none;stroke:var(--out);stroke-width:1.6;vector-effect:non-scaling-stroke}#swell .r{fill:var(--red)}#swell .m{stroke:var(--out);stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+#float_{fill:var(--in);stroke:var(--red);stroke-width:3;vector-effect:non-scaling-stroke}
+.peek #dock{opacity:0}#dock{transition:opacity .3s}
+#strands{display:flex;gap:3px}#strands i{width:4px;height:1.3em;background:var(--red);transform:skewX(-14deg)}#strands i.off{background:none;outline:1px solid var(--dim);opacity:.6}
 
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;color:var(--out)}
 [data-mode=play] #hud,[data-mode=sea] #hud{opacity:1}
-[data-mode=sea] #list,[data-mode=sea] #rules{opacity:0}
+[data-mode=sea] #list,[data-mode=sea] #rules,[data-mode=sea] #now,[data-mode=sea] #keys,[data-mode=sea] #swell{opacity:0;pointer-events:none}
+.sheet #hud{opacity:0!important}.sheet #hud *{pointer-events:none!important}
+/* who is on the rope, what it calls itself, and how long it can hold on */
+#now{position:absolute;left:50%;top:calc(max(1.6vh,10px) + var(--safeT));transform:translateX(-50%);display:grid;justify-items:center;gap:.15em;opacity:0;transition:opacity .4s;white-space:nowrap}
+#now.on{opacity:1}#now>*{background:var(--in);padding:0 .7em;line-height:1.75}
+#now p b{font-weight:900;letter-spacing:.16em;margin-right:.7em}#now p span{letter-spacing:.1em}
+#claim{font-size:1.2em;letter-spacing:.12em;visibility:hidden}#claim.on{visibility:visible;animation:cutin2 .3s}
+@keyframes cutin2{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#joss{display:flex;align-items:center;gap:.6em;font-style:normal;visibility:hidden}#joss.on{visibility:visible}
+#joss b{font-weight:500;font-size:.86em;opacity:.8}
+#joss u{position:relative;width:11em;height:3px;text-decoration:none;background:repeating-linear-gradient(90deg,var(--out) 0 2px,transparent 2px 7px);background-size:100% 1px;background-repeat:no-repeat;background-position:0 50%}
+#joss u::before{content:"";position:absolute;left:0;top:0;height:3px;width:calc(var(--f,1)*100%);background:var(--out)}
+#joss u::after{content:"";position:absolute;left:calc(var(--f,1)*100%);top:-2.5px;width:8px;height:8px;margin-left:-4px;background:var(--red);transform:rotate(45deg)}
+#joss.low u::before{background:var(--red)}#joss.low u::after{animation:ember .5s steps(2) infinite}
+@keyframes ember{50%{transform:rotate(45deg) scale(1.9)}}
 #list{position:absolute;right:max(1.6vw,14px);top:50%;transform:translateY(-52%);text-align:right;transition:opacity .4s}
-#names li{position:relative;width:max-content;margin-left:auto;background:linear-gradient(var(--in),var(--in)) 0 50%/100% 1.62em no-repeat;padding-left:.35em;line-height:2.02;color:var(--out);opacity:.62;transition:opacity .4s,color .4s;letter-spacing:.1em;white-space:nowrap}
+#names li{position:relative;width:max-content;margin-left:auto;background:linear-gradient(var(--in),var(--in)) 0 50%/100% 1.62em no-repeat;padding-left:.35em;line-height:2.02;color:var(--out);opacity:.74;transition:opacity .4s,color .4s;letter-spacing:.1em;white-space:nowrap}
 #names li i{position:absolute;right:-.35em;top:.12em;width:1.72em;height:1.72em;line-height:1.72em;text-align:center;font-style:normal;color:var(--paper);background:var(--red);opacity:0;transform:scale(2.1) rotate(-14deg);letter-spacing:0}
 #names li.saved{opacity:1;padding-right:2em}
 #names li.saved i{opacity:1;transform:rotate(-4deg);transition:transform .13s cubic-bezier(.6,0,1,1),opacity .05s}
@@ -50,13 +82,21 @@ kbd{font:inherit;display:inline-block;border:1.5px solid currentColor;padding:0 
 #names li.dead::after,#names li.cut::after,#names li.lost::after,#names li.taken::after{transform:rotate(-2deg);transition:transform .22s}
 #names li.cut{opacity:.95;color:var(--red)}#names li.cut::after{background:var(--red)}
 #names li.taken{padding-right:0}
-#names li.hit{opacity:1}
+#names li.hit{opacity:1}.fog #names li:not([class]),.fog #names li[class=""]{opacity:.9}
 #boatman{background:var(--in);margin-top:.7em;padding-top:.5em;border-top:1px solid currentColor;opacity:.42;font-size:.86em}
-#rules{position:absolute;left:max(1.4vw,12px);top:50%;transform:translateY(-50%);display:grid;gap:.55em;transition:opacity .4s}
-.rule{position:relative;pointer-events:auto;width:2.1em;height:2.1em;line-height:2em;text-align:center;border:1.5px solid var(--out);background:var(--in);letter-spacing:0;animation:drop .5s backwards}
-.rule span{position:absolute;left:2.5em;top:-1.5px;white-space:nowrap;background:var(--in);border:1.5px solid var(--out);padding:0 .8em;letter-spacing:.08em;opacity:0;visibility:hidden;pointer-events:none}
+#tally{margin-top:.55em;font-size:.92em;letter-spacing:.06em;background:var(--in);padding:.1em .4em;display:inline-block}
+#rules{position:absolute;left:max(1.4vw,12px);top:50%;transform:translateY(-46%);display:grid;gap:.42em;justify-items:start;transition:opacity .4s}
+#rules p{background:var(--in);padding:0 .4em;font-size:.88em;letter-spacing:.14em;opacity:.85}
+.rule{position:relative;pointer-events:auto;display:flex;align-items:center;background:var(--in);letter-spacing:.06em;line-height:1.72;padding-right:.5em;animation:drop .5s backwards}
+.rule b{font-weight:700;border:1.5px solid var(--out);padding:0 .3em;margin-right:.5em;transition:background .2s,color .2s}
+.rule i{font-style:normal;font-size:.92em}
+.rule.new b{border-color:var(--red)}
+.rule.seen b{background:var(--out);color:var(--in);border-color:var(--out)}
+.rule.bad b{background:var(--red);border-color:var(--red);color:var(--paper)}.rule.bad i{color:var(--red)}
+.rule.ask::before{content:"";position:absolute;inset:-4px;border:2px solid var(--red);animation:ask 1s steps(2) infinite}
+@keyframes ask{50%{opacity:0}}
+.rule span{position:absolute;left:calc(100% + .4em);top:-1.5px;white-space:pre;text-align:left;background:var(--in);border:1.5px solid var(--out);padding:.2em .8em;letter-spacing:.06em;opacity:0;visibility:hidden;pointer-events:none;z-index:2}
 .rule:hover span,.rule.open span{opacity:1;visibility:visible}
-.rule.lit{background:var(--out);color:var(--in)}
 @keyframes drop{from{opacity:0;transform:translateY(-.6em)}}
 .ico{width:2.1em;height:2.1em;line-height:2em;text-align:center;border:1.5px solid currentColor;letter-spacing:0}
 #halt{position:absolute;right:max(1.6vw,14px);top:calc(max(1.8vh,12px) + var(--safeT));pointer-events:auto;opacity:.55;background:var(--in)}
@@ -65,44 +105,57 @@ kbd{font:inherit;display:inline-block;border:1.5px solid currentColor;padding:0 
 
 /* cards read from right to left, like the page they came from */
 .col{pointer-events:none}
-.col h2,.col h3,.col p,.col small,.col em,.laws{writing-mode:vertical-rl}
-#card.on,#who.on,#ghost.on{display:flex}
+.col h2,.col h3,.col p,.col small,.col em,.laws,.law b{writing-mode:vertical-rl}
 #card{display:flex;flex-direction:row-reverse;justify-content:center;align-items:flex-start;gap:min(3.4vw,2.6em);padding-top:19vh}
 #card h2{font-weight:900;font-size:5.4em;line-height:1;letter-spacing:.02em}
 #card .sub{white-space:pre;letter-spacing:.34em;color:var(--dim);padding-top:.5em}
-.laws{display:flex;flex-direction:column;gap:1.5em;padding-top:.3em}
-.law{display:flex;align-items:flex-start;gap:.7em;font-size:1.26em;line-height:1.7;letter-spacing:.16em}
-.law b{font-weight:900;background:var(--red);width:1.9em;height:1.9em;line-height:1.9em;text-align:center;letter-spacing:0;flex:none;writing-mode:horizontal-tb}
-.law span{white-space:pre}
+#card .learn{white-space:pre;font-size:min(1.5em,2.7vh);letter-spacing:.18em;line-height:1.8;padding-top:.3em}
+.laws{display:flex;flex-direction:column;gap:1.7em;padding-top:.3em}
+.law{display:flex;align-items:flex-start;gap:.7em;font-size:min(1.5em,2.7vh);line-height:1.7;letter-spacing:.14em}
+.law b{font-weight:900;background:var(--red);padding:.45em .1em;line-height:1.5;letter-spacing:.12em;flex:none}
+.law div{writing-mode:vertical-rl}.law span,.law small{display:block;writing-mode:inherit!important}.law span{white-space:pre}.law small{font-size:.8em;color:var(--dim);letter-spacing:.1em;padding:.1em .3em 0 0}
+#card .foot_{writing-mode:horizontal-tb;position:absolute;left:0;right:0;bottom:calc(5vh + 3.4em);text-align:center;white-space:pre-line;letter-spacing:.14em;line-height:1.9;font-size:1.06em}
 #card>*{animation:cutin .55s backwards}#card>*:nth-child(2){animation-delay:.18s}#card>*:nth-child(3){animation-delay:.34s}
 @keyframes cutin{from{opacity:0;clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
-#who,#ghost{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:flex-start;gap:1.5em;padding:24vh 16vw 0 0}
-#who{justify-content:flex-start}
+/* a page for every rope: who it was, what they were, and whether you did right */
+#who,#tale{z-index:1}
+#who .cols{position:absolute;right:max(7vw,24px);top:13vh;height:56vh;display:flex;flex-direction:row-reverse;gap:1.35em;align-items:flex-start}
 #who small{color:var(--dim);letter-spacing:.3em;font-size:1em;padding-top:.5em}
-#who h3{font-weight:900;font-size:3.5em;line-height:1.05;letter-spacing:.06em}
-#who p{white-space:pre;font-size:1.5em;letter-spacing:.2em;line-height:1.85;padding-top:.2em}
-#ghost{justify-content:flex-start;padding:17vh calc(7.5em + 2vw) 0 0}
-#ghost small{color:var(--red);letter-spacing:.24em}
-#ghost h3{font-weight:900;font-size:2.5em;line-height:1.1;letter-spacing:.08em;background:var(--in);padding:.1em 0}
-#ghost p,#ghost em{max-height:52vh;letter-spacing:.14em;background:var(--in)}
-#ghost p{font-size:1.12em}
-#ghost em{font-style:normal;color:var(--red);font-size:1.12em}
-.fog #ghost{--in:var(--paper);color:var(--ink)}
+#who h3{font-weight:900;font-size:3.3em;line-height:1.05;letter-spacing:.06em}
+#who .cols p{white-space:pre;font-size:1.45em;letter-spacing:.18em;line-height:1.8;padding-top:.2em}
+#who .cols em{font-style:normal;white-space:pre;color:var(--red);font-size:1.24em;letter-spacing:.12em;line-height:1.8;padding-top:.3em}
+.judge{position:absolute;left:61.5vw;right:3vw;bottom:calc(5vh + 3.6em);display:flex;align-items:center;gap:1.1em;opacity:0}
+.judge *{writing-mode:horizontal-tb!important}
+.judge h4{margin:0;font-weight:900;font-size:1.62em;letter-spacing:.08em;line-height:1.5}
+.judge p{letter-spacing:.08em;line-height:1.75;font-size:1.06em;white-space:pre-line}
+.seal{font-style:normal;font-weight:900;flex:none;width:1.62em;height:1.62em;line-height:1.6em;font-size:2.7em;text-align:center;background:var(--red);color:var(--paper);letter-spacing:0;transform:scale(2.2) rotate(-16deg)}
+.told .judge{opacity:1}.told .seal{transform:rotate(-4deg);transition:transform .14s cubic-bezier(.6,0,1,1)}.told .judge>div{animation:cutin2 .5s .12s backwards}
+/* the picture-story book */
+#tale{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:flex-start;gap:1.1em;padding:15vh max(5.5vw,26px) 0 0}
+#tale p{background:var(--ink);font-size:1.72em;letter-spacing:.2em;line-height:1.5;animation:cutin .7s backwards}
+#tale p:nth-child(2){animation-delay:.55s}#tale p:nth-child(3){animation-delay:1.1s}#tale p:nth-child(4){animation-delay:1.65s}#tale p:nth-child(5){animation-delay:2.2s}#tale .sum{animation-delay:2.6s}
+#tale.plain{justify-content:center;padding:21vh 0 0;gap:1.5em}
+#next{position:fixed;z-index:3;left:50%;bottom:calc(4.4vh + var(--safeB));transform:translateX(-50%);pointer-events:none;opacity:0;background:var(--ink);color:var(--paper);padding:.15em 1em;letter-spacing:.14em;white-space:nowrap}
+#next.on{opacity:1;animation:tide2 1.8s ease-in-out infinite}@keyframes tide2{50%{opacity:.45}}
+#skip{position:fixed;z-index:3;right:max(1.6vw,14px);top:calc(max(1.8vh,12px) + var(--safeT));padding:.2em .8em;border:1.5px solid currentColor;background:var(--ink);opacity:.6;display:none}#skip:hover{opacity:1}[data-mode=tale] #skip{display:block}
+#circle{position:fixed;pointer-events:none;opacity:0;transform:translate(-50%,-50%);z-index:1}#circle.on{opacity:1}
+#circle svg{width:100%;height:100%;overflow:visible}#circle path{fill:none;stroke:var(--red);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:330;stroke-dashoffset:330}#circle.on path{stroke-dashoffset:0;transition:stroke-dashoffset .55s ease-out}
 
 /* the menu is the sea */
-#menu{pointer-events:none}
+/* the title takes what the words on the right leave it, and never more */
+#menu{pointer-events:none;--tb:min(30vh,21vw,33.3vw - 10.3*var(--u) - 4px)}
 #menu h1{position:absolute;left:17vw;top:9vh;display:flex;align-items:flex-end;gap:1.1vh}
 #menu h1 img{display:block}
-#tBie{height:min(30vh,21vw);transform:rotate(-2deg)}
-#tLa{height:min(16.5vh,11.6vw);margin-bottom:.8vh}
-#premise{position:absolute;left:17.6vw;top:calc(9vh + min(30vh,21vw) + 3.4vh);white-space:pre-line;letter-spacing:.16em;line-height:2;font-size:1.06em;opacity:.9}
+#tBie{height:var(--tb);transform:rotate(-2deg)}
+#tLa{height:calc(var(--tb)*.551);margin-bottom:.8vh}
+#premise{position:absolute;left:17.6vw;top:calc(9vh + var(--tb) + 3.4vh);white-space:pre-line;letter-spacing:.16em;line-height:2;font-size:1.06em;opacity:.9}
 #premise span{background:var(--ink);padding:.15em .4em .15em 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #menu nav{position:absolute;right:max(3vw,30px);top:9vh;display:flex;flex-direction:row-reverse;gap:1.35em;pointer-events:auto;font-size:1.12em}
 #menu nav button{writing-mode:vertical-rl;letter-spacing:.24em;padding:.5em .15em;border-right:1.5px solid transparent;display:flex;align-items:center;gap:.9em;transition:border-color .15s,opacity .15s;opacity:.8}
 #menu nav button small{font-size:.78em;color:var(--dim);letter-spacing:.12em}
 #menu nav button:hover:not(:disabled){opacity:1;border-color:var(--red)}
 #menu nav button:disabled{opacity:.36}
-#menu nav .go{font-weight:900;font-size:1.9em;letter-spacing:.3em;background:var(--red);padding:.75em .34em .5em;opacity:1;line-height:1.15}
+#menu nav .go{font-weight:900;font-size:1.9em;letter-spacing:.3em;background:var(--red);padding:.75em .34em .5em;opacity:1;line-height:1.15}#menu nav .go small{font-weight:500;font-size:.46em;color:inherit;letter-spacing:.3em}
 #menu nav .go:hover{background:var(--paper);color:var(--red)}
 #menu footer{position:absolute;left:0;right:0;bottom:calc(2.6vh + var(--safeB));display:flex;justify-content:center;gap:3em;color:var(--paper);font-size:.9em}
 #warn{background:var(--ink);padding:0 .8em;letter-spacing:.1em}
@@ -131,22 +184,31 @@ kbd{font:inherit;display:inline-block;border:1.5px solid currentColor;padding:0 
 #page .col{display:flex;flex-direction:row-reverse;gap:1.5em;align-items:flex-start;height:62vh}
 #page h3{font-weight:900;font-size:3em;line-height:1.1;letter-spacing:.06em}#page small{color:var(--dim);letter-spacing:.24em}#page p{white-space:pre;font-size:1.3em;letter-spacing:.18em;line-height:1.9}#page p.more{color:var(--dim);font-size:1.12em}
 
-#pause{display:grid;place-items:center}
+#leaf[data-tab=how]{display:block;padding-top:2.4vh}.how_{columns:2;column-gap:6vw}
+.how{break-inside:avoid;padding-bottom:2.3em}
+.how h3{display:inline-block;font-weight:900;font-size:1.34em;letter-spacing:.2em;line-height:1.5;margin-bottom:.55em;border-bottom:2.5px solid var(--red)}
+.how p{white-space:pre-line;line-height:1.95}
+.how .law_{color:var(--dim);margin-bottom:.7em}
+.how dl{display:grid;grid-template-columns:max-content 1fr;gap:.5em 1.1em;margin:0;text-align:left;align-items:baseline}
+.how dt b{display:inline-block;font-weight:700;border:1.5px solid currentColor;padding:0 .45em;line-height:1.6}
+.how dd{margin:0}.how dd small{display:inline-block;font-size:.88em;color:var(--dim);margin-left:1.1em}
+.again{border:1.5px solid currentColor;padding:.25em 1.2em;letter-spacing:.14em}.again:hover{background:var(--paper);color:var(--ink)}
+#pause{display:grid;place-items:center;overflow:auto}
 .box{display:grid;justify-items:center;gap:1.4em;text-align:center}
 .box h2{font-weight:900;font-size:2.6em;letter-spacing:.2em}
 .box nav,#end nav{display:flex;gap:1.1em;flex-wrap:wrap;justify-content:center}
 .box nav button,#end nav button{border:1.5px solid currentColor;padding:.28em 1.2em;letter-spacing:.14em}
 .box nav .go,#end nav .go{background:var(--red);border-color:var(--red);color:var(--paper)}
 .box nav button:hover,#end nav button:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-#pRules{white-space:pre-line;line-height:2}
-.keys{color:var(--dim);font-size:.9em;white-space:pre-line}
+.box .how{display:grid;grid-template-columns:auto auto;gap:1em 4em;padding:0}
+#pRules:empty{display:none}#pRules small{display:block;margin:0}
 
 /* morning */
 #dawn{z-index:1;transition:opacity 1.6s,visibility 0s 1.6s}#dawn.on{transition:opacity 1.6s}
 #dawnimg{width:100%;height:100%;object-fit:cover;object-position:60% 62%;display:block}
 #end{z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;text-align:center;padding:4vh 4vw;overflow:auto}
-#end h2{font-weight:900;font-size:2.9em;letter-spacing:.14em;line-height:1.4}
-#end .told_ p{white-space:pre-line}
+#end h2{font-weight:900;font-size:2.9em;letter-spacing:.14em;line-height:1.4;text-wrap:balance}
+#end .told_ p{white-space:pre-line}#tale .sum{font-size:1.2em;color:var(--dim);letter-spacing:.16em}
 #end .told_ .big{font-size:1.5em;font-weight:900;letter-spacing:.16em;line-height:1.8}
 .strip{display:flex;gap:1.5em;justify-content:center}
 .watch{display:grid;grid-template-columns:repeat(3,auto);gap:.3em;justify-items:center}.watch small{grid-column:1/-1;letter-spacing:.2em;opacity:.7}
@@ -177,63 +239,81 @@ kbd{font:inherit;display:inline-block;border:1.5px solid currentColor;padding:0 
 #end.cut .told_,#end.cut .night{opacity:1!important}
 
 /* fingers */
-.touch #pads{display:block}
-#pads button{position:absolute;pointer-events:auto;touch-action:none;border:2px solid var(--out);background:var(--in);color:var(--out);border-radius:50%;letter-spacing:0;font-weight:900;font-size:1.5em;width:3em;height:3em;right:max(3.5vw,14px);bottom:calc(3vh + var(--safeB))}
+.touch #pads{display:block}body.touch #keys{display:none}
+#pads button{position:absolute;pointer-events:auto;touch-action:none;border:2px solid var(--out);background:var(--in);color:var(--out);border-radius:50%;letter-spacing:0;font-weight:900;font-size:1.5em;width:3em;height:3em;right:max(3.5vw,14px);bottom:calc(3vh + var(--safeB));transition:opacity .3s}
 #pads #tHaul{width:4.3em;height:4.3em;background:var(--red);border-color:var(--red);color:var(--paper)}
+#pads #tHaul.let{background:var(--in);color:var(--red)}
+/* how far over the rail they are */
+#tHaul::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--out) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
 #pads #tCut{bottom:calc(3vh + 5em + var(--safeB));right:calc(max(3.5vw,14px) + .65em)}
 #pads #tBell{right:calc(max(3.5vw,14px) + 4.9em)}
 #pads button.down{transform:scale(.93);filter:brightness(1.25)}
 /* nothing on the rope: the hands rest */
-#pads button{transition:opacity .3s}.slack #pads button{opacity:.38}
+.slack #pads button{opacity:.38}
 .one #tCut,.one #tBell,.idle #tHaul{display:none}
-.touch #hint{bottom:calc(3vh + 9.6em + var(--safeB))}
-.touch #radio{bottom:auto;top:calc(max(1.8vh,12px) + var(--safeT));right:auto;left:max(3vw,12px);max-width:72vw}
 /* a page taller than it is wide: a phone held upright, or a narrow window. Stage.st.narrow says the same thing to the pictures */
 @media (max-aspect-ratio:1/1){
- #radio{bottom:auto;top:calc(max(1.8vh,12px) + var(--safeT));right:auto;left:max(3vw,12px);max-width:72vw}
  :root{--u:clamp(13px,min(3.9vw,2.05vh),18px)}
- /* the list hangs in the empty sky: without it nobody can check a name */
+ /* what is on the rope stands top left, the list hangs in the empty sky on the right */
+ #now{left:max(3vw,12px);transform:none;justify-items:start}#joss u{width:8em}
+ #radio{top:calc(max(1.6vh,10px) + 6.4em + var(--safeT));right:auto;left:max(3vw,12px);max-width:66vw}
  #list{top:calc(max(1.8vh,12px) + 3em + var(--safeT));transform:none;right:max(3vw,12px);font-size:.84em}#names li{line-height:1.86}
- #rules{top:34vh;transform:none;left:max(3vw,12px)}
- .rule{width:1.95em;height:1.95em;line-height:1.85em}
- #card{padding-top:15vh;gap:1.15em}#card h2{font-size:4em}.law{font-size:1.06em}
- /* the face fills the page; the words stand under it, clear of the thumb */
- #who{padding:65vh 42vw 0 0;gap:1em}#who h3{font-size:2.3em}#who p{font-size:1.16em}
+ #rules{top:31vh;transform:none;left:max(3vw,12px);gap:.3em;font-size:.92em}
+ .rule span{left:0;top:calc(100% + 3px)}
+ /* everything about the hands stands bottom left, clear of the thumb */
+ #dock{left:max(3vw,12px);transform:none;align-items:flex-start;white-space:normal;max-width:92vw}
+ .touch #dock{max-width:51vw}
+ #note{font-size:1.05em;letter-spacing:.08em}#hint{font-size:1.05em;letter-spacing:.06em;padding:.25em .7em}
+ #swell svg{width:7.4em}#swell{gap:.6em;padding:.12em .5em}#tally{line-height:1.5}#tally span{display:block}
  #hind{bottom:auto;top:43vh;left:3vw;padding:.7em .25em}#hind.r{right:3vw}
- #ghost{padding:9vh 5vw 0 0;gap:.9em}body:has(#ghost.on) #list,body:has(#who.on) #list,body:has(#card.on) #list{opacity:0}#ghost h3{font-size:1.9em}#ghost p,#ghost em{max-height:58vh;font-size:1em}
+ #card{padding-top:15vh;gap:1.15em}#card h2{font-size:4em}.law{font-size:1.06em;gap:.4em}.laws{gap:1em}#card .learn{font-size:1.1em}#card .foot_{padding:0 6vw;font-size:.98em}
+ /* on a small page the words run across, under the picture */
+ #who .cols{left:7vw;right:7vw;top:51.5vh;height:auto;flex-direction:column;align-items:center;gap:.3em;text-align:center}
+ #who .cols *{writing-mode:horizontal-tb}#who .cols p,#who .cols em{white-space:pre-line}
+ #who small{font-size:.86em;padding:0}#who h3{font-size:1.9em;line-height:1.35}#who .cols p{font-size:1.12em;letter-spacing:.1em;line-height:1.6;padding:0}#who .cols em{font-size:1.08em;letter-spacing:.08em;line-height:1.6;padding:0}
+ .judge{left:7vw;right:7vw;bottom:calc(5vh + 3em);justify-content:center}.judge h4{font-size:1.3em}.judge p{font-size:.98em;line-height:1.6}.seal{font-size:2.3em}
+ #tale{flex-direction:column;align-items:center;justify-content:flex-start;gap:.55em;padding:63vh 4vw 0}#tale p{writing-mode:horizontal-tb;font-size:1.22em;letter-spacing:.08em;text-align:center}
+ #tale.plain{padding:33vh 5vw 0;gap:1.1em}
  #menu h1{left:31vw;top:calc(7vh + var(--safeT));flex-direction:column;align-items:flex-start;gap:1.2vh}
  #tBie{height:min(40vw,23vh)}#tLa{height:min(18vw,10.4vh)}
  #premise{left:31vw;top:calc(7vh + min(62vw,36vh) + var(--safeT));font-size:.95em;letter-spacing:.1em}
- #menu nav{right:5vw;top:auto;bottom:calc(12vh + var(--safeB));gap:.55em;align-items:flex-end}#menu nav button:not(.go){background:var(--ink);padding:.6em .3em;opacity:1}#menu nav button:disabled{color:var(--dim)}
+ #menu nav{right:5vw;top:auto;bottom:calc(12vh + var(--safeB));gap:.45em;align-items:flex-end}#menu nav button:not(.go){background:var(--ink);padding:.6em .3em;opacity:1}#menu nav button:disabled{color:var(--dim)}
  #menu footer{flex-direction:column;align-items:center;gap:.2em;text-align:center;font-size:.82em}
- #leaf{grid-template-columns:repeat(3,1fr)}#leaf[data-tab=ghost]{grid-template-columns:repeat(4,1fr)}
+ #book header{gap:1.2em}#book header [data-tab]{font-size:1.22em;letter-spacing:.1em}
+ #leaf{grid-template-columns:repeat(3,1fr)}#leaf[data-tab=ghost]{grid-template-columns:repeat(4,1fr)}  .how_{columns:auto}.how dd{font-size:.95em;letter-spacing:.02em}.how dd small{display:block;margin:0}
+ .box{padding:3vh 5vw;gap:1em}.box .how{grid-template-columns:auto}#pKeys{display:none!important}
  #page{flex-direction:column;gap:2vh}#page img{height:46vh;max-width:90vw}#page .col{height:40vh;gap:1em}#page h3{font-size:2.1em}#page p{font-size:1.06em}#page p.more{font-size:.95em}
  .strip{gap:.8em 1.6em;flex-wrap:wrap;max-width:19em;margin:0 auto}
  #end[data-kind=sunk]{align-items:center;text-align:center;padding:4vh 5vw 5vh;justify-content:flex-end;background:linear-gradient(transparent 38%,rgba(7,8,10,.82) 58%)}#end[data-kind=sunk]>*{max-width:none}#end[data-kind=sunk] .strip,#end[data-kind=sunk] nav{justify-content:center}
  #end .next{bottom:calc(4vh + 7.2em + var(--safeB));width:88vw;letter-spacing:.04em}
  #end h2{font-size:2.1em}#end h1{height:20vw}#end .told_ .big{font-size:1.2em}#dawnimg{object-position:68% 62%}
- #note{font-size:1em}.touch #note{bottom:calc(3vh + 12.5em + var(--safeB))}
 }
-/* on a phone the long hints start at the left edge, clear of the round buttons */
-@media (max-width:600px) and (max-aspect-ratio:1/1){.touch #hint{left:max(3vw,12px);transform:none;letter-spacing:.1em;padding:.3em .8em}.touch[data-mode=sea] #hint{bottom:calc(3vh + 2.1em + var(--safeB))}}
 /* the same phone with the browser's bars showing */
 @media (max-aspect-ratio:1/1) and (max-height:720px){
  #dawnimg{height:113%}#end[data-kind=dawn],#end[data-kind=full]{gap:.8vh;padding-top:calc(12px + var(--safeT))}
  #end h1{height:16vw}#end[data-kind=dawn] .told_ .big,#end[data-kind=full] .told_ .big{font-size:1.12em;line-height:1.5}.strip{gap:.3em 1.4em}.watch{gap:.1em .3em}.cell{width:1.9em;height:1.9em;line-height:1.8em}.told{margin-top:.2em}
 }
 @media (max-aspect-ratio:1/1) and (max-height:600px){#tBie{height:19vh}#tLa{height:8.6vh}#premise{top:calc(36vh + var(--safeT));line-height:1.8}}
-/* a phone held sideways: three words in a row under the thumb, the list above them */
+/* a phone held sideways: three words in a row under the thumb, the list in two columns above them */
 @media (max-height:520px) and (orientation:landscape){
- :root{--u:12px}#names li{line-height:1.46}#names li i{top:0;width:1.5em;height:1.5em;line-height:1.5em}#boatman{margin-top:.2em;padding-top:.1em;line-height:1.5}#card{padding-top:12vh}
+ :root{--u:12px}
+ #names{display:grid;grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:1em}#names li{line-height:1.66}#names li i{top:0;width:1.6em;height:1.6em;line-height:1.6em}#boatman{display:none}
  #list{top:calc(max(1.8vh,12px) + 2.8em + var(--safeT));transform:none}
+ #now{display:flex;gap:.3em;align-items:center}#claim{font-size:1.1em}#joss u{width:7em}
+ #radio{top:calc(max(1.6vh,10px) + 2.4em + var(--safeT));right:auto;left:50%;transform:translateX(-50%);max-width:60vw}
+ #rules{gap:.28em;transform:translateY(-54%)}
+ .touch #dock{left:36%;gap:.25em;bottom:calc(1.6vh + var(--safeB))}.touch[data-mode=sea] #dock{left:50%}
  #pads #tCut{bottom:calc(3vh + var(--safeB));right:calc(max(3.5vw,14px) + 4.9em)}#pads #tBell{right:calc(max(3.5vw,14px) + 8.4em)}
- .touch #hint{bottom:3vh;left:34%}.touch[data-mode=sea] #hint{left:50%}
- #ghost p,#ghost em{max-height:62vh}#ghost{padding-top:13vh}
+ #card{padding-top:11vh}#card .foot_{bottom:calc(3vh + 2.2em);white-space:normal;letter-spacing:.06em}#card h2{font-size:min(5.4em,15vh)}#card .learn,.law{font-size:min(1.26em,3.6vh)}
+ #who .cols{top:7vh;height:58vh}#who h3{font-size:2.6em}#who .cols p{font-size:min(1.3em,4vh)}#who .cols em{font-size:min(1.2em,3.7vh)}.judge{left:57vw;bottom:calc(2vh + 2.6em)}.judge h4{font-size:1.4em}.seal{font-size:2.3em}
+ #tale{padding:8vh calc(16px + 5.6em) 0 0}#tale.plain{padding:12vh 0 0}#tale p{font-size:min(1.72em,4.3vh)}#tale .sum{font-size:1.1em}#next{bottom:calc(2vh + var(--safeB))}
+ .box{gap:.5em;padding:2vh 4vw}.box h2{font-size:1.6em}.box .how{gap:.2em 3em}.box .how dl{gap:.2em .9em}#pRules small{display:none}
+ .how_{column-gap:4vw}
  #dawnimg{object-position:60% 35%}#end h1{height:12vh}#end[data-kind=dawn] .told_ .big,#end[data-kind=full] .told_ .big{font-size:1.2em;line-height:1.4}#end[data-kind=dawn],#end[data-kind=full]{padding-top:12px;gap:.8vh}.told{margin-top:.2em}
  #end h2{font-size:2em}#end[data-kind=sunk] nav{position:absolute;right:max(4vw,20px);top:50%;transform:translateY(-50%);flex-direction:column;align-items:stretch}
- #menu h1{left:27vw}#tBie{height:min(30vh,13.4vw)}#tLa{height:min(16.5vh,7.4vw)}#premise{left:27.6vw;top:calc(9vh + min(30vh,13.4vw) + 3.4vh);line-height:1.8}
+ #menu{--tb:min(30vh,13vw,31.2vw - 8.7*var(--u) - 20px)}#menu h1{left:25vw}#menu nav{gap:.85em}#premise{left:25.6vw;line-height:1.8}
 }
-@media (max-height:365px) and (orientation:landscape){#list{font-size:.92em}#names li{line-height:1.27}#names li i{width:1.4em;height:1.4em;line-height:1.4em}}
+@media (max-height:520px) and (max-width:660px) and (orientation:landscape){#menu nav button:not(.go) small{display:none}}
 /* a very wide window: the lantern stands further in, and the title must not cover it */
 @media (min-aspect-ratio:2/1) and (min-height:521px){#menu h1{left:30vw}#premise{left:30.6vw}}
 @media (prefers-reduced-motion:reduce){#boot span{animation:none}}

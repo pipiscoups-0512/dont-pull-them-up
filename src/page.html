@@ -11,20 +11,28 @@
 <div id="cur" aria-hidden="true"></div>
 
 <div id="hud">
- <div id="rules" aria-label="已知的规矩"></div>
- <aside id="list"><ol id="names"></ol><p id="boatman">船家　阿海</p></aside>
+ <div id="now"><p><b></b><span></span></p><p id="claim"></p><i id="joss"><b>香</b><u></u></i></div>
+ <div id="rules" aria-label="怎么认活人"></div>
+ <aside id="list"><ol id="names"></ol><p id="boatman">船家　阿海</p><p id="tally"></p></aside>
  <div id="radio" role="status"><i>电台</i><span id="radiotext"></span></div>
- <div id="hint"></div>
+ <div id="dock">
+  <div id="note" role="status"></div>
+  <div id="hint"></div>
+  <div id="swell" aria-hidden="true"><b>能绞</b><svg viewBox="0 0 300 40" preserveAspectRatio="none"><g id="sea_"></g><path class="m" d="M62 2V38"/><ellipse id="float_" cx="62" cy="20" rx="7" ry="4.2"/></svg><span id="strands"><i></i><i></i><i></i></span></div>
+  <div id="keys"></div>
+ </div>
  <button id="halt" class="ico" aria-label="暂停">歇</button>
  <div id="pads"><button id="tBell">钟</button><button id="tCut">割</button><button id="tHaul">绞</button></div>
 </div>
 <div id="say" aria-live="polite"></div>
-<div id="note" role="status"></div>
 <div id="hind"></div>
+<div id="circle"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M22 20C38 3 74 4 88 28c13 24 4 54-20 64C42 102 10 88 6 58 3 36 16 18 40 9"/></svg></div>
 
 <section id="card" class="col"></section>
 <section id="who" class="col"></section>
-<section id="ghost" class="col"></section>
+<section id="tale" class="col"></section>
+<div id="next"></div>
+<button id="skip">跳过</button>
 
 <section id="menu">
  <h1 aria-label="别拉上来"><img id="tBie" alt=""><img id="tLa" alt=""></h1>
@@ -33,18 +41,19 @@
 每根绳子，只能拉上来一个。
 有的不是人。</span></p>
  <nav>
-  <button id="mStart" class="go">点灯</button>
-  <button id="mDaily">今夜潮<small></small></button>
+  <button id="mStart" class="go">点灯<small>开始</small></button>
+  <button id="mHow">怎么玩</button>
   <button id="mFolk">名册<small></small></button>
   <button id="mGhost">水鬼谱<small></small></button>
+  <button id="mDaily">今夜潮<small></small></button>
   <button id="mHard">鬼月<small></small></button>
  </nav>
  <footer><span id="warn">有突然的惊吓、雷光和巨响。戴上耳机，关灯玩。</span><span class="sets"></span></footer>
 </section>
 
-<section id="book" aria-label="名册"><header><button data-tab="folk">名册</button><button data-tab="ghost">水鬼谱</button><button id="shut" class="ico" aria-label="合上">合</button></header><div id="leaf"></div><div id="page"></div></section>
+<section id="book" aria-label="名册"><header><button data-tab="how">怎么玩</button><button data-tab="folk">名册</button><button data-tab="ghost">水鬼谱</button><button id="shut" class="ico" aria-label="合上">合</button></header><div id="leaf"></div><div id="page"></div></section>
 
-<section id="pause"><div class="box"><h2>歇一歇</h2><p id="pRules"></p><nav><button id="pGo" class="go">接着来</button><button id="pAgain">从这一更重来</button><button id="pQuit">上岸</button></nav><p class="keys"></p><span class="sets"></span></div></section>
+<section id="pause"><div class="box"><h2>歇一歇</h2><div class="how"><dl id="pRules"></dl><dl id="pKeys"></dl></div><nav><button id="pGo" class="go">接着来</button><button id="pAgain">从这一更重来</button><button id="pQuit">上岸</button></nav><span class="sets"></span></div></section>
 
 <div id="dawn"><img id="dawnimg" alt=""></div>
 <section id="end"></section>
@@ -57,7 +66,8 @@ Adapted MakeHuman body, rig and clothes (CC0), https://www.makehumancommunity.or
 Vocal and creature sources, CC0, combined, retimed, filtered and mixed for this game.
 Freesound: CalGre 467123, IENBA 850703, craigsmith 437978, DaniloSFX 672732, nickrave 112557, Drkvixn91 318078, qubodup 194628, monsterthing 663651, sleepskraper 488158, Joao_Janz 483818, j1987 335749, Breviceps 445981, mvVoiceActing 219778 368385 238498 218184 238501, 9voltfan 776321, maurolupo 211628, DigestContent 449702, colorsCrimsonTears 537883 (CC0).
 Luftrum, Oceanwavescrushing.ogg https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ (excerpted, slowed, filtered and looped)
-wjauch, Rope_cutting, https://freesound.org/people/wjauch/sounds/853124/ CC0 (sampled, pitched and layered) -->
+wjauch, Rope_cutting, https://freesound.org/people/wjauch/sounds/853124/ CC0 (sampled, pitched and layered)
+Music (night, far, dawn): generated for this game with Suno V6, then cut, faded and filtered. -->
 <script>@@three.js@@</script>
 <script>
 'use strict';

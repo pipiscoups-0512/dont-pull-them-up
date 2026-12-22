@@ -99,9 +99,9 @@ class Bust{
    // cuts run out before the edge of the block, where the sleeves take over
    float sd=min(p.x,1.-p.x);k*=mix(1.,smoothstep(.0,.045,sd-.05*ns(vec2(p.y*44.,3.))),smoothstep(.44,.56,p.y))*smoothstep(0.,.05,1.-p.y-.07*ns(vec2(p.x*36.,7.)));
    pap*=k;red*=max(k,.25*step(.1,L));
-   vec2 as=vec2(1.,1.25);float ed=min(length((p-eyes.xy)*as),length((p-eyes.zw)*as));pap=max(pap,smoothstep(.0230,.0165,ed)*glow);
+   vec2 as=vec2(1.,1.25);float ed=min(length((p-eyes.xy)*as),length((p-eyes.zw)*as));pap=max(pap,smoothstep(.0310,.0235,ed)*glow);
    if(uMode>.5){gl_FragColor=vec4(pap*.95,red,0.,1.);return;}
-   if(uFog>0.){float ey=smoothstep(.0230,.0165,ed)*glow;pap=fogInk(pap,n,fogAt(wp));pap=max(pap,ey);}
+   if(uFog>0.){float ey=smoothstep(.0310,.0235,ed)*glow;pap=fogInk(pap,n,fogAt(wp));pap=max(pap,ey);}
    gl_FragColor=vec4(pap,red,1.,fogId(ID,fogAt(wp)));
   }`,{side:T.DoubleSide},this.u));
   this.mesh.frustumCulled=false;this.mesh.visible=false;parent.add(this.mesh);this.eyeL=new V3();this.mouthL=new V3();this.M=new M4()
