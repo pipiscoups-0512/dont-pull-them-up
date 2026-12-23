@@ -32,7 +32,7 @@ body.bell #cur::before{width:16px;height:16px;left:-8px;top:-8px;border:2px soli
 .far #say{font-size:1.18em}
 #say.plate{font-size:1.8em}
 kbd{font:inherit;display:inline-block;border:1.5px solid currentColor;padding:0 .5em;margin:0 .28em;line-height:1.5}
-#radio{right:calc(4.6em + 1.6vw);top:calc(max(1.8vh,12px) + var(--safeT));padding:.3em .9em;letter-spacing:.12em;display:flex;gap:.9em;max-width:34vw;min-height:2.35em}
+#radio{right:calc(100% - var(--jx) + 7.4vh);top:calc(max(1.6vh,10px) + 2.4em + var(--safeT));padding:.3em .9em;letter-spacing:.12em;display:flex;gap:.9em;max-width:34vw;min-height:2.35em}
 #radio i{font-style:normal;color:var(--red);flex:none}
 /* on a black page it is the only thing there is */
 #radio.mid{left:50%;right:auto;top:46%;transform:translateX(-50%);max-width:88vw;font-size:1.34em;background:none}
@@ -64,10 +64,11 @@ body.keys #keys{display:flex}
 [data-mode=sea] #list,[data-mode=sea] #rules,[data-mode=sea] #now,[data-mode=sea] #keys,[data-mode=sea] #swell{opacity:0;pointer-events:none}
 .sheet #hud{opacity:0!important}.sheet #hud *{pointer-events:none!important}
 /* which watch, which rope */
-/* the incense hangs a little right of the middle, so that it is never over the head of whoever is hauled in (see base.jossX).
-   what is written up there keeps to either side of it */
-body{--jx:calc(50vw + min(22vh,12vw))}
-#tip{position:absolute;left:calc(var(--jx) + 7.4vh);top:calc(9vh + var(--safeT));white-space:pre;background:var(--in);border-left:3px solid var(--red);padding:.1em .8em;font-size:1.16em;letter-spacing:.12em;line-height:1.6;opacity:0;transition:opacity .4s}
+/* the incense hangs in the empty corner beside the list, well away from whoever is hauled in. --jx is where: boat.js reads it off #hang.
+   what is written up there stands to the left of it, line under line */
+body{--jx:calc(100vw - 25.5vh)}
+#hang{position:absolute;left:var(--jx);top:0}
+#tip{position:absolute;right:calc(100% - var(--jx) + 7.4vh);top:calc(9vh + var(--safeT));white-space:pre;background:var(--in);border-left:3px solid var(--red);padding:.1em .8em;font-size:1.16em;letter-spacing:.12em;line-height:1.6;opacity:0;transition:opacity .4s}
 #tip.on{opacity:1;animation:tip .42s steps(2) 3}@keyframes tip{50%{opacity:0}}
 #now{position:absolute;right:calc(100% - var(--jx) + 7.4vh);top:calc(max(1.6vh,10px) + var(--safeT));display:grid;justify-items:end;gap:.15em;opacity:0;transition:opacity .4s;white-space:nowrap}
 #now.on{opacity:1}#now>*{background:var(--in);padding:0 .7em;line-height:1.75}
@@ -262,7 +263,8 @@ body{--jx:calc(50vw + min(22vh,12vw))}
  :root{--u:clamp(13px,min(3.9vw,2.05vh),18px)}
  /* what is on the rope stands top left, the list hangs in the empty sky on the right */
  #now{left:max(3vw,12px);right:auto;justify-items:start}
- #tip{left:var(--jx);transform:translateX(-50%);top:calc(31vh + var(--safeT));font-size:1em;letter-spacing:.06em}
+ body{--jx:62vw}
+ #tip{left:var(--jx);right:auto;transform:translateX(-50%);top:calc(31vh + var(--safeT));font-size:1em;letter-spacing:.06em}
  #radio{top:calc(max(1.6vh,10px) + 6.4em + var(--safeT));right:auto;left:max(3vw,12px);max-width:calc(var(--jx) - 6vh - max(3vw,12px))}
  #list{top:calc(max(1.8vh,12px) + 3em + var(--safeT));transform:none;right:max(3vw,12px);font-size:.84em}#names li{line-height:1.86}
  #rules{top:31vh;transform:none;left:max(3vw,12px);gap:.3em;font-size:.92em}
@@ -307,9 +309,10 @@ body{--jx:calc(50vw + min(22vh,12vw))}
  #names{display:grid;grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:1em}#names li{line-height:1.66}#names li i{top:0;width:1.6em;height:1.6em;line-height:1.6em}#boatman{display:none}
  #list{top:calc(max(1.8vh,12px) + 2.8em + var(--safeT));transform:none}
  #now{display:flex;gap:.3em;align-items:center}
- /* the names take two columns here: no room for a note between them and the incense */
- #tip{left:auto;right:calc(100% - var(--jx) + 7.4vh);top:calc(max(1.6vh,10px) + 2.5em + var(--safeT))}
- #radio{top:calc(max(1.6vh,10px) + 2.4em + var(--safeT));right:calc(100% - var(--jx) + 7.4vh);max-width:46vw}
+ /* the names take two columns here */
+ body{--jx:calc(100vw - 14*var(--u) - 8vh)}
+ #tip{top:calc(max(1.6vh,10px) + 2.5em + var(--safeT))}
+ #radio{max-width:46vw}
  #rules{gap:.28em;transform:translateY(-54%)}
  .touch #dock{left:36%;gap:.25em;bottom:calc(1.6vh + var(--safeB))}.touch[data-mode=sea] #dock{left:50%}
  #pads #tCut{bottom:calc(3vh + var(--safeB));right:calc(max(3.5vw,14px) + 4.9em)}#pads #tBell{right:calc(max(3.5vw,14px) + 8.4em)}

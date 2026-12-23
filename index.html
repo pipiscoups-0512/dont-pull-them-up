@@ -38,7 +38,7 @@ body.bell #cur::before{width:16px;height:16px;left:-8px;top:-8px;border:2px soli
 .far #say{font-size:1.18em}
 #say.plate{font-size:1.8em}
 kbd{font:inherit;display:inline-block;border:1.5px solid currentColor;padding:0 .5em;margin:0 .28em;line-height:1.5}
-#radio{right:calc(4.6em + 1.6vw);top:calc(max(1.8vh,12px) + var(--safeT));padding:.3em .9em;letter-spacing:.12em;display:flex;gap:.9em;max-width:34vw;min-height:2.35em}
+#radio{right:calc(100% - var(--jx) + 7.4vh);top:calc(max(1.6vh,10px) + 2.4em + var(--safeT));padding:.3em .9em;letter-spacing:.12em;display:flex;gap:.9em;max-width:34vw;min-height:2.35em}
 #radio i{font-style:normal;color:var(--red);flex:none}
 /* on a black page it is the only thing there is */
 #radio.mid{left:50%;right:auto;top:46%;transform:translateX(-50%);max-width:88vw;font-size:1.34em;background:none}
@@ -70,10 +70,11 @@ body.keys #keys{display:flex}
 [data-mode=sea] #list,[data-mode=sea] #rules,[data-mode=sea] #now,[data-mode=sea] #keys,[data-mode=sea] #swell{opacity:0;pointer-events:none}
 .sheet #hud{opacity:0!important}.sheet #hud *{pointer-events:none!important}
 /* which watch, which rope */
-/* the incense hangs a little right of the middle, so that it is never over the head of whoever is hauled in (see base.jossX).
-   what is written up there keeps to either side of it */
-body{--jx:calc(50vw + min(22vh,12vw))}
-#tip{position:absolute;left:calc(var(--jx) + 7.4vh);top:calc(9vh + var(--safeT));white-space:pre;background:var(--in);border-left:3px solid var(--red);padding:.1em .8em;font-size:1.16em;letter-spacing:.12em;line-height:1.6;opacity:0;transition:opacity .4s}
+/* the incense hangs in the empty corner beside the list, well away from whoever is hauled in. --jx is where: boat.js reads it off #hang.
+   what is written up there stands to the left of it, line under line */
+body{--jx:calc(100vw - 25.5vh)}
+#hang{position:absolute;left:var(--jx);top:0}
+#tip{position:absolute;right:calc(100% - var(--jx) + 7.4vh);top:calc(9vh + var(--safeT));white-space:pre;background:var(--in);border-left:3px solid var(--red);padding:.1em .8em;font-size:1.16em;letter-spacing:.12em;line-height:1.6;opacity:0;transition:opacity .4s}
 #tip.on{opacity:1;animation:tip .42s steps(2) 3}@keyframes tip{50%{opacity:0}}
 #now{position:absolute;right:calc(100% - var(--jx) + 7.4vh);top:calc(max(1.6vh,10px) + var(--safeT));display:grid;justify-items:end;gap:.15em;opacity:0;transition:opacity .4s;white-space:nowrap}
 #now.on{opacity:1}#now>*{background:var(--in);padding:0 .7em;line-height:1.75}
@@ -268,7 +269,8 @@ body{--jx:calc(50vw + min(22vh,12vw))}
  :root{--u:clamp(13px,min(3.9vw,2.05vh),18px)}
  /* what is on the rope stands top left, the list hangs in the empty sky on the right */
  #now{left:max(3vw,12px);right:auto;justify-items:start}
- #tip{left:var(--jx);transform:translateX(-50%);top:calc(31vh + var(--safeT));font-size:1em;letter-spacing:.06em}
+ body{--jx:62vw}
+ #tip{left:var(--jx);right:auto;transform:translateX(-50%);top:calc(31vh + var(--safeT));font-size:1em;letter-spacing:.06em}
  #radio{top:calc(max(1.6vh,10px) + 6.4em + var(--safeT));right:auto;left:max(3vw,12px);max-width:calc(var(--jx) - 6vh - max(3vw,12px))}
  #list{top:calc(max(1.8vh,12px) + 3em + var(--safeT));transform:none;right:max(3vw,12px);font-size:.84em}#names li{line-height:1.86}
  #rules{top:31vh;transform:none;left:max(3vw,12px);gap:.3em;font-size:.92em}
@@ -313,9 +315,10 @@ body{--jx:calc(50vw + min(22vh,12vw))}
  #names{display:grid;grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:1em}#names li{line-height:1.66}#names li i{top:0;width:1.6em;height:1.6em;line-height:1.6em}#boatman{display:none}
  #list{top:calc(max(1.8vh,12px) + 2.8em + var(--safeT));transform:none}
  #now{display:flex;gap:.3em;align-items:center}
- /* the names take two columns here: no room for a note between them and the incense */
- #tip{left:auto;right:calc(100% - var(--jx) + 7.4vh);top:calc(max(1.6vh,10px) + 2.5em + var(--safeT))}
- #radio{top:calc(max(1.6vh,10px) + 2.4em + var(--safeT));right:calc(100% - var(--jx) + 7.4vh);max-width:46vw}
+ /* the names take two columns here */
+ body{--jx:calc(100vw - 14*var(--u) - 8vh)}
+ #tip{top:calc(max(1.6vh,10px) + 2.5em + var(--safeT))}
+ #radio{max-width:46vw}
  #rules{gap:.28em;transform:translateY(-54%)}
  .touch #dock{left:36%;gap:.25em;bottom:calc(1.6vh + var(--safeB))}.touch[data-mode=sea] #dock{left:50%}
  #pads #tCut{bottom:calc(3vh + var(--safeB));right:calc(max(3.5vw,14px) + 4.9em)}#pads #tBell{right:calc(max(3.5vw,14px) + 8.4em)}
@@ -337,6 +340,7 @@ body{--jx:calc(50vw + min(22vh,12vw))}
 <div id="cur" aria-hidden="true"></div>
 
 <div id="hud">
+ <i id="hang" aria-hidden="true"></i>
  <div id="now"><p><b></b><span></span></p></div>
  <div id="tip" role="status"></div>
  <div id="rules" aria-label="怎么认活人"></div>
@@ -1001,8 +1005,8 @@ const Boat=(()=>{
   // in a nearly square window the lantern would hang half outside the picture
   base.lamp[0].x=Math.max(base.lamp[0].x,.080*base.lamp[1]-.94*Math.tan(fov*PI/360)*(.2-base.lamp[0].z)*aspect);
   base.bell[0].set(mix(.175,.455,w),mix(.785,.80,w),-.90);base.bell[1]=mix(.80,.98,w);
-  // the incense hangs clear above everything that is hauled in, and to the right of it (style.css, --jx, says the same): its bowl a quarter of the way down the page, whatever the page
-  base.joss[0].set(0,0,-.92);base.joss[1]=.78*Math.tan(fov*PI/360)/Math.tan(19*PI/180);base.jossX=Math.min(.44/aspect,.24);base.jossY=.50;
+  // the incense hangs clear of everything that is hauled in: its bowl a quarter of the way down the page, and as far across as the page says (style.css, --jx)
+  base.joss[0].set(0,0,-.92);base.joss[1]=.78*Math.tan(fov*PI/360)/Math.tan(19*PI/180);base.jossX=document.getElementById('hang').offsetLeft/innerWidth*2-1;base.jossY=.50;
   radio.position.set(mix(.30,.640,w),.605,-.955);radio.rotation.y=-.24;radio.scale.setScalar(mix(.8,.95,w));radio.visible=w>.25;st.tall=tall;hold({y:1.28,z:.2,pitch:-.17,yaw:0,fov})
  }
  // however far you lean out, lantern, winch and bell keep their corner of the eye: they are what your hands know
@@ -1011,9 +1015,9 @@ const Boat=(()=>{
   for(const [g,[b,s],ny,up] of [[winch,base.winch,-.66,0],[lampG,base.lamp,.60,1],[bellG,base.bell,-.60,0]]){
    const d0=.2-b.z,d=c.z-b.z,k=d*a/(d0*a0),y=c.y+d*Math.tan(c.pitch+Math.atan(ny*a));
    g.position.set(b.x*k-Math.tan(c.yaw)*d*.86,up?y:Math.max(b.y,y),b.z);g.scale.setScalar(s*k)}
-  // pinned to the page, not to the boat, and swinging from a point above it
-  const [b,s]=base.joss,j=Joss.st,d=c.z-b.z,k=d*a/((.2-b.z)*a0),q=j.swing,l=.42*s*k;Joss.g.visible=Joss.on&&j.up<.999;
-  Joss.g.position.set((c.x||0)+d*(base.jossX*a*base.asp-Math.tan(c.yaw))+Math.sin(q)*l,c.y+d*Math.tan(c.pitch+Math.atan((base.jossY+j.up*.62)*a))+(1-Math.cos(q))*l,b.z);Joss.g.rotation.z=q;Joss.g.scale.setScalar(s*k)}
+  // pinned to the page, not to the boat, and swinging from a point above it: follow the line of sight through that spot on the page, wherever the head turns
+  const [b,s]=base.joss,j=Joss.st,X=base.jossX*a*base.asp,Y=(base.jossY+j.up*.62)*a,cp=Math.cos(c.pitch),sp=Math.sin(c.pitch),cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),Z=Y*sp-cp,t=(c.z-b.z)/(X*sy-Z*cy),k=t*a/((.2-b.z)*a0),q=j.swing,l=.42*s*k;Joss.g.visible=Joss.on&&j.up<.999;
+  Joss.g.position.set((c.x||0)+t*(X*cy+Z*sy)+Math.sin(q)*l,c.y+t*(Y*cp+sp)+(1-Math.cos(q))*l,b.z);Joss.g.rotation.set(0,c.yaw,q,'YXZ');Joss.g.scale.setScalar(s*k)}
  const tmp=new V3(),tmp2=new V3(),side=new V3(),up=new V3(),vv=new V3();
  function skin(pts,m,rad,A,B,C_,geo,uoff,px){
   // a tube that never gets thinner than a readable printed line
@@ -1679,11 +1683,12 @@ const UI=(()=>{
   // the round buttons are the lowest thing a caption may touch
   const pad=id=>$(id).offsetParent?H-$(id).offsetTop+8:0,tall=W<=H;
   if(p.hang){x=clamp(p.x-w/2,8,W-w-8);y=clamp(p.y,H*.1,H-h-Math.max(H*.10,pad('tHaul')))}
-  else if(off){const left=off<0;x=left?Math.max(14,W*.05,known.length?$('rules').offsetLeft+$('rules').offsetWidth+10:0):Math.min(W-w-Math.max(14,W*.05),B.dataset.mode==='play'?$('list').offsetLeft-w-10:W);y=H*.40-h/2}
-  else{// beside the figure, never over its hands. on a narrow page it keeps off the rules and the list too, and goes above the head if it must
+  // out at the right edge the incense hangs above it: a short call goes under the bowl, a long one beside it
+  else if(off){const left=off<0;x=left?Math.max(14,W*.05,known.length?$('rules').offsetLeft+$('rules').offsetWidth+10:0):Math.min(W-w-Math.max(14,W*.05),B.dataset.mode==='play'?$('list').offsetLeft-w-10:W);y=H*.40-h/2;if(!left&&y<H*.34){if(h<H*.36)y=H*.34;else x=Math.min(x,$('hang').offsetLeft-H*.08-w)}}
+  else{// beside the figure, never over its hands. on a narrow page it keeps off the rules and the list too, and goes above the head if it must. the incense is nobody's to cover
    const gap=p.gap||60,deck=B.dataset.mode==='play',r=$('rules'),n=$('list'),now=$('now'),L=deck&&known.length?r.offsetLeft+r.offsetWidth+8:8,R=tall?W-10:Math.min(W-96,pad('tHaul')?$('tHaul').offsetLeft-6:W,deck?n.offsetLeft-6:W),low=Math.max(H*.20,tall?pad('tCut'):0),lid=deck?now.offsetTop+now.offsetHeight+6:H*.05;
    const at=clamp(p.y-h*.42,Math.max(lid,H*.05),H-h-low),over=clamp((p.top||p.y)-h-H*.045,Math.max(lid,H*.09),H-h-low);
-   const spots=[[p.x+gap,at],[p.x-gap-w,at],[p.x-gap*.42-w,over],[p.x+gap*.42,over]],free=([a,b],m)=>a>=L-m&&a+w<=R+m&&!(tall&&deck&&a+w>n.offsetLeft-4+m&&b<n.offsetTop+n.offsetHeight-m);
+   const spots=[[p.x+gap,at],[p.x-gap-w,at],[p.x-gap*.42-w,over],[p.x+gap*.42,over]],jx=$('hang').offsetLeft,bowl=H*.06,free=([a,b],m)=>a>=L-m&&a+w<=R+m&&!(deck&&a+w>jx-bowl+m&&a<jx+bowl-m&&b<H*.33-m)&&!(tall&&deck&&a+w>n.offsetLeft-4+m&&b<n.offsetTop+n.offsetHeight-m);
    // a line keeps the side it first took, or it would hop about with the waves
    if(line.k===undefined||line.k>=0&&!free(spots[line.k],24))line.k=spots.findIndex(q=>free(q,0));
    [x,y]=spots[line.k]||[clamp(p.x-gap*.42-w,L,R-w),over];x=clamp(x,L-6,W-w-4)}

@@ -17,11 +17,12 @@ const UI=(()=>{
   // the round buttons are the lowest thing a caption may touch
   const pad=id=>$(id).offsetParent?H-$(id).offsetTop+8:0,tall=W<=H;
   if(p.hang){x=clamp(p.x-w/2,8,W-w-8);y=clamp(p.y,H*.1,H-h-Math.max(H*.10,pad('tHaul')))}
-  else if(off){const left=off<0;x=left?Math.max(14,W*.05,known.length?$('rules').offsetLeft+$('rules').offsetWidth+10:0):Math.min(W-w-Math.max(14,W*.05),B.dataset.mode==='play'?$('list').offsetLeft-w-10:W);y=H*.40-h/2}
-  else{// beside the figure, never over its hands. on a narrow page it keeps off the rules and the list too, and goes above the head if it must
+  // out at the right edge the incense hangs above it: a short call goes under the bowl, a long one beside it
+  else if(off){const left=off<0;x=left?Math.max(14,W*.05,known.length?$('rules').offsetLeft+$('rules').offsetWidth+10:0):Math.min(W-w-Math.max(14,W*.05),B.dataset.mode==='play'?$('list').offsetLeft-w-10:W);y=H*.40-h/2;if(!left&&y<H*.34){if(h<H*.36)y=H*.34;else x=Math.min(x,$('hang').offsetLeft-H*.08-w)}}
+  else{// beside the figure, never over its hands. on a narrow page it keeps off the rules and the list too, and goes above the head if it must. the incense is nobody's to cover
    const gap=p.gap||60,deck=B.dataset.mode==='play',r=$('rules'),n=$('list'),now=$('now'),L=deck&&known.length?r.offsetLeft+r.offsetWidth+8:8,R=tall?W-10:Math.min(W-96,pad('tHaul')?$('tHaul').offsetLeft-6:W,deck?n.offsetLeft-6:W),low=Math.max(H*.20,tall?pad('tCut'):0),lid=deck?now.offsetTop+now.offsetHeight+6:H*.05;
    const at=clamp(p.y-h*.42,Math.max(lid,H*.05),H-h-low),over=clamp((p.top||p.y)-h-H*.045,Math.max(lid,H*.09),H-h-low);
-   const spots=[[p.x+gap,at],[p.x-gap-w,at],[p.x-gap*.42-w,over],[p.x+gap*.42,over]],free=([a,b],m)=>a>=L-m&&a+w<=R+m&&!(tall&&deck&&a+w>n.offsetLeft-4+m&&b<n.offsetTop+n.offsetHeight-m);
+   const spots=[[p.x+gap,at],[p.x-gap-w,at],[p.x-gap*.42-w,over],[p.x+gap*.42,over]],jx=$('hang').offsetLeft,bowl=H*.06,free=([a,b],m)=>a>=L-m&&a+w<=R+m&&!(deck&&a+w>jx-bowl+m&&a<jx+bowl-m&&b<H*.33-m)&&!(tall&&deck&&a+w>n.offsetLeft-4+m&&b<n.offsetTop+n.offsetHeight-m);
    // a line keeps the side it first took, or it would hop about with the waves
    if(line.k===undefined||line.k>=0&&!free(spots[line.k],24))line.k=spots.findIndex(q=>free(q,0));
    [x,y]=spots[line.k]||[clamp(p.x-gap*.42-w,L,R-w),over];x=clamp(x,L-6,W-w-4)}
