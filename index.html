@@ -70,10 +70,12 @@ body.keys #keys{display:flex}
 [data-mode=sea] #list,[data-mode=sea] #rules,[data-mode=sea] #now,[data-mode=sea] #keys,[data-mode=sea] #swell{opacity:0;pointer-events:none}
 .sheet #hud{opacity:0!important}.sheet #hud *{pointer-events:none!important}
 /* which watch, which rope */
-/* the incense hangs in the middle of the sky. what is written up there keeps to either side of it */
-#tip{position:absolute;left:calc(50% + 6.4vh);top:calc(9vh + var(--safeT));white-space:pre;background:var(--in);border-left:3px solid var(--red);padding:.1em .8em;font-size:1.16em;letter-spacing:.12em;line-height:1.6;opacity:0;transition:opacity .4s}
+/* the incense hangs a little right of the middle, so that it is never over the head of whoever is hauled in (see base.jossX).
+   what is written up there keeps to either side of it */
+body{--jx:calc(50vw + min(22vh,12vw))}
+#tip{position:absolute;left:calc(var(--jx) + 7.4vh);top:calc(9vh + var(--safeT));white-space:pre;background:var(--in);border-left:3px solid var(--red);padding:.1em .8em;font-size:1.16em;letter-spacing:.12em;line-height:1.6;opacity:0;transition:opacity .4s}
 #tip.on{opacity:1;animation:tip .42s steps(2) 3}@keyframes tip{50%{opacity:0}}
-#now{position:absolute;right:calc(50% + 6.4vh);top:calc(max(1.6vh,10px) + var(--safeT));display:grid;justify-items:end;gap:.15em;opacity:0;transition:opacity .4s;white-space:nowrap}
+#now{position:absolute;right:calc(100% - var(--jx) + 7.4vh);top:calc(max(1.6vh,10px) + var(--safeT));display:grid;justify-items:end;gap:.15em;opacity:0;transition:opacity .4s;white-space:nowrap}
 #now.on{opacity:1}#now>*{background:var(--in);padding:0 .7em;line-height:1.75}
 #now p b{font-weight:900;letter-spacing:.16em;margin-right:.7em}#now p span{letter-spacing:.1em}
 @keyframes cutin2{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -145,12 +147,14 @@ body.keys #keys{display:flex}
 
 /* the menu is the sea */
 /* the title takes what the words on the right leave it, and never more */
-#menu{pointer-events:none;--tb:min(30vh,21vw,33.3vw - 10.3*var(--u) - 4px)}
-#menu h1{position:absolute;left:17vw;top:9vh;display:flex;align-items:flex-end;gap:1.1vh}
+/* the lantern keeps its distance from the middle of the picture, not from the edge: its right side is never beyond 50vw - 49vh.
+   the title starts clear of it, and takes the room that is left before the menu */
+#menu{pointer-events:none;--tl:max(20vw,50vw - 46vh);--tb:min(30vh,21vw,(100vw - var(--tl) - max(3vw,30px) - 24.7*var(--u) - 12px)/2.4)}
+#menu h1{position:absolute;left:var(--tl);top:9vh;display:flex;align-items:flex-end;gap:1.1vh}
 #menu h1 img{display:block}
 #tBie{height:var(--tb);transform:rotate(-2deg)}
 #tLa{height:calc(var(--tb)*.551);margin-bottom:.8vh}
-#premise{position:absolute;left:17.6vw;top:calc(9vh + var(--tb) + 3.4vh);white-space:pre-line;letter-spacing:.16em;line-height:2;font-size:1.06em;opacity:.9}
+#premise{position:absolute;left:calc(var(--tl) + .6vw);top:calc(9vh + var(--tb) + 3.4vh);white-space:pre-line;letter-spacing:.16em;line-height:2;font-size:1.06em;opacity:.9}
 #premise span{background:var(--ink);padding:.15em .4em .15em 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #menu nav{position:absolute;right:max(3vw,30px);top:9vh;display:flex;flex-direction:row-reverse;gap:1.35em;pointer-events:auto;font-size:1.12em}
 #menu nav button{writing-mode:vertical-rl;letter-spacing:.24em;padding:.5em .15em;border-right:1.5px solid transparent;display:flex;align-items:center;gap:.9em;transition:border-color .15s,opacity .15s;opacity:.8}
@@ -264,8 +268,8 @@ body.keys #keys{display:flex}
  :root{--u:clamp(13px,min(3.9vw,2.05vh),18px)}
  /* what is on the rope stands top left, the list hangs in the empty sky on the right */
  #now{left:max(3vw,12px);right:auto;justify-items:start}
- #tip{left:50%;transform:translateX(-50%);top:calc(29.5vh + var(--safeT));font-size:1em;letter-spacing:.06em}
- #radio{top:calc(max(1.6vh,10px) + 6.4em + var(--safeT));right:auto;left:max(3vw,12px);max-width:66vw}
+ #tip{left:var(--jx);transform:translateX(-50%);top:calc(31vh + var(--safeT));font-size:1em;letter-spacing:.06em}
+ #radio{top:calc(max(1.6vh,10px) + 6.4em + var(--safeT));right:auto;left:max(3vw,12px);max-width:calc(var(--jx) - 6vh - max(3vw,12px))}
  #list{top:calc(max(1.8vh,12px) + 3em + var(--safeT));transform:none;right:max(3vw,12px);font-size:.84em}#names li{line-height:1.86}
  #rules{top:31vh;transform:none;left:max(3vw,12px);gap:.3em;font-size:.92em}
  .rule span{left:0;top:calc(100% + 3px)}
@@ -309,7 +313,9 @@ body.keys #keys{display:flex}
  #names{display:grid;grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:1em}#names li{line-height:1.66}#names li i{top:0;width:1.6em;height:1.6em;line-height:1.6em}#boatman{display:none}
  #list{top:calc(max(1.8vh,12px) + 2.8em + var(--safeT));transform:none}
  #now{display:flex;gap:.3em;align-items:center}
- #radio{top:calc(max(1.6vh,10px) + 2.4em + var(--safeT));right:auto;left:50%;transform:translateX(-50%);max-width:60vw}
+ /* the names take two columns here: no room for a note between them and the incense */
+ #tip{left:auto;right:calc(100% - var(--jx) + 7.4vh);top:calc(max(1.6vh,10px) + 2.5em + var(--safeT))}
+ #radio{top:calc(max(1.6vh,10px) + 2.4em + var(--safeT));right:calc(100% - var(--jx) + 7.4vh);max-width:46vw}
  #rules{gap:.28em;transform:translateY(-54%)}
  .touch #dock{left:36%;gap:.25em;bottom:calc(1.6vh + var(--safeB))}.touch[data-mode=sea] #dock{left:50%}
  #pads #tCut{bottom:calc(3vh + var(--safeB));right:calc(max(3.5vw,14px) + 4.9em)}#pads #tBell{right:calc(max(3.5vw,14px) + 8.4em)}
@@ -320,12 +326,10 @@ body.keys #keys{display:flex}
  .how_{column-gap:4vw}
  #dawnimg{object-position:60% 35%}#end h1{height:12vh}#end[data-kind=dawn] .told_ .big,#end[data-kind=full] .told_ .big{font-size:1.2em;line-height:1.4}#end[data-kind=dawn],#end[data-kind=full]{padding-top:12px;gap:.8vh}.told{margin-top:.2em}
  #end h2{font-size:2em}#end[data-kind=sunk] nav{position:absolute;right:max(4vw,20px);top:50%;transform:translateY(-50%);flex-direction:column;align-items:stretch}
- #menu{--tb:min(30vh,13vw,31.2vw - 8.7*var(--u) - 20px)}#menu h1{left:25vw}#menu nav{gap:.85em}#premise{left:25.6vw;line-height:1.8}
+ #menu{--tl:max(25vw,50vw - 46vh);--tb:min(30vh,13vw,(100vw - var(--tl) - 20.9*var(--u) - 48px)/2.4)}#menu nav{gap:.85em}#premise{line-height:1.8}
 }
 @media (max-height:520px) and (max-width:660px) and (orientation:landscape){#menu nav button:not(.go) small{display:none}}
 @media (max-height:520px) and (max-width:540px) and (orientation:landscape){#premise{top:calc(9vh + 6.6em)}}
-/* a very wide window: the lantern stands further in, and the title must not cover it */
-@media (min-aspect-ratio:2/1) and (min-height:521px){#menu h1{left:30vw}#premise{left:30.6vw}}
 @media (prefers-reduced-motion:reduce){#boot span{animation:none}}</style>
 </head>
 <body data-mode="boot">
@@ -897,7 +901,8 @@ const Joss=(()=>{
   u.drop.value+=dt;if(u.puff.value<1)u.puff.value=Math.min(1,u.puff.value+dt/2.2);
   const b=Math.max(0,was-u.left.value);was=u.left.value;u.ash.value+=b*LONG*.92;
   if(u.ash.value>cap){u.from.value=SAND+FOOT+LONG*u.left.value+u.ash.value*.6;u.drop.value=0;u.ash.value=.0035;cap=.012+.014*Math.random();u.bend.value=(.35+.55*Math.random())*(Math.random()<.8?1:-1)}}
- return{g,u,st,light,burn,step,away}
+ // on: false only while the boat itself is out of the picture
+ return{on:true,g,u,st,light,burn,step,away}
 })();
 // Everything the boatman can touch: winch, rope, lantern, bell, wireless. The rope is simulated; the rest is moved by it.
 const ropeSurface=`
@@ -996,8 +1001,8 @@ const Boat=(()=>{
   // in a nearly square window the lantern would hang half outside the picture
   base.lamp[0].x=Math.max(base.lamp[0].x,.080*base.lamp[1]-.94*Math.tan(fov*PI/360)*(.2-base.lamp[0].z)*aspect);
   base.bell[0].set(mix(.175,.455,w),mix(.785,.80,w),-.90);base.bell[1]=mix(.80,.98,w);
-  // the incense hangs clear above everything that is hauled in: its bowl a quarter of the way down the page, whatever the page
-  base.joss[0].set(0,0,-.92);base.joss[1]=.78*Math.tan(fov*PI/360)/Math.tan(19*PI/180);base.jossX=0;base.jossY=.50;
+  // the incense hangs clear above everything that is hauled in, and to the right of it (style.css, --jx, says the same): its bowl a quarter of the way down the page, whatever the page
+  base.joss[0].set(0,0,-.92);base.joss[1]=.78*Math.tan(fov*PI/360)/Math.tan(19*PI/180);base.jossX=Math.min(.44/aspect,.24);base.jossY=.50;
   radio.position.set(mix(.30,.640,w),.605,-.955);radio.rotation.y=-.24;radio.scale.setScalar(mix(.8,.95,w));radio.visible=w>.25;st.tall=tall;hold({y:1.28,z:.2,pitch:-.17,yaw:0,fov})
  }
  // however far you lean out, lantern, winch and bell keep their corner of the eye: they are what your hands know
@@ -1852,7 +1857,7 @@ const Game=(()=>{
   st.strain=R.strain||0;Boat.st.coil=clamp(1-(R.d-1.9)/6.6);
   // the cold: nobody can hang on to a ring for ever. a stick of incense burns for them, and for the first two ropes there is none
   if(R.live&&!k.self&&!R.free&&!R.answering&&(R.phase==='haul'||R.phase==='rail')){R.cold-=dt;if(R.cold<=0){if(k.ghost){R.phase='climb';if(!learnt.climb){hint('climb');learn('climb')}s.limp=0;Sound.duck(.3,.6,1);Sound.rise(GHOSTS[k.beast][2],Math.max(.6,Math.max(0,R.d-3)/2.5+(Math.min(3,R.d)-1.45)/1.35),0);UI.hush()}else{R.over='cold';R.live=false}}}
-  if(!k.self&&Joss.burn(R.phase==='climb'?0:R.cold/k.cold,dt))Sound.hit('puff',.30,[0,1.5,-.9],1.7);
+  if(!k.self&&Joss.burn(R.phase==='climb'?0:R.cold/k.cold,dt))Sound.hit('puff',.30,[Joss.g.position.x,1.5,-.9],1.7);
   R.panic=damp(R.panic,0,.35,dt)}
  // what the lamp has already shown you
  const LOOK={breath:2.4,mirror:.8,hands:.8,eyes:.6,waves:2.8};

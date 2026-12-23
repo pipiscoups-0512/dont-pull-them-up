@@ -122,7 +122,7 @@ const Game=(()=>{
   st.strain=R.strain||0;Boat.st.coil=clamp(1-(R.d-1.9)/6.6);
   // the cold: nobody can hang on to a ring for ever. a stick of incense burns for them, and for the first two ropes there is none
   if(R.live&&!k.self&&!R.free&&!R.answering&&(R.phase==='haul'||R.phase==='rail')){R.cold-=dt;if(R.cold<=0){if(k.ghost){R.phase='climb';if(!learnt.climb){hint('climb');learn('climb')}s.limp=0;Sound.duck(.3,.6,1);Sound.rise(GHOSTS[k.beast][2],Math.max(.6,Math.max(0,R.d-3)/2.5+(Math.min(3,R.d)-1.45)/1.35),0);UI.hush()}else{R.over='cold';R.live=false}}}
-  if(!k.self&&Joss.burn(R.phase==='climb'?0:R.cold/k.cold,dt))Sound.hit('puff',.30,[0,1.5,-.9],1.7);
+  if(!k.self&&Joss.burn(R.phase==='climb'?0:R.cold/k.cold,dt))Sound.hit('puff',.30,[Joss.g.position.x,1.5,-.9],1.7);
   R.panic=damp(R.panic,0,.35,dt)}
  // what the lamp has already shown you
  const LOOK={breath:2.4,mirror:.8,hands:.8,eyes:.6,waves:2.8};

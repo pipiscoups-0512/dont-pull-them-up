@@ -72,5 +72,6 @@ const Joss=(()=>{
   u.drop.value+=dt;if(u.puff.value<1)u.puff.value=Math.min(1,u.puff.value+dt/2.2);
   const b=Math.max(0,was-u.left.value);was=u.left.value;u.ash.value+=b*LONG*.92;
   if(u.ash.value>cap){u.from.value=SAND+FOOT+LONG*u.left.value+u.ash.value*.6;u.drop.value=0;u.ash.value=.0035;cap=.012+.014*Math.random();u.bend.value=(.35+.55*Math.random())*(Math.random()<.8?1:-1)}}
- return{g,u,st,light,burn,step,away}
+ // on: false only while the boat itself is out of the picture
+ return{on:true,g,u,st,light,burn,step,away}
 })();

@@ -95,8 +95,8 @@ const Boat=(()=>{
   // in a nearly square window the lantern would hang half outside the picture
   base.lamp[0].x=Math.max(base.lamp[0].x,.080*base.lamp[1]-.94*Math.tan(fov*PI/360)*(.2-base.lamp[0].z)*aspect);
   base.bell[0].set(mix(.175,.455,w),mix(.785,.80,w),-.90);base.bell[1]=mix(.80,.98,w);
-  // the incense hangs clear above everything that is hauled in: its bowl a quarter of the way down the page, whatever the page
-  base.joss[0].set(0,0,-.92);base.joss[1]=.78*Math.tan(fov*PI/360)/Math.tan(19*PI/180);base.jossX=0;base.jossY=.50;
+  // the incense hangs clear above everything that is hauled in, and to the right of it (style.css, --jx, says the same): its bowl a quarter of the way down the page, whatever the page
+  base.joss[0].set(0,0,-.92);base.joss[1]=.78*Math.tan(fov*PI/360)/Math.tan(19*PI/180);base.jossX=Math.min(.44/aspect,.24);base.jossY=.50;
   radio.position.set(mix(.30,.640,w),.605,-.955);radio.rotation.y=-.24;radio.scale.setScalar(mix(.8,.95,w));radio.visible=w>.25;st.tall=tall;hold({y:1.28,z:.2,pitch:-.17,yaw:0,fov})
  }
  // however far you lean out, lantern, winch and bell keep their corner of the eye: they are what your hands know
