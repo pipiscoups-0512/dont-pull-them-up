@@ -64,7 +64,10 @@ body.keys #keys{display:flex}
 [data-mode=sea] #list,[data-mode=sea] #rules,[data-mode=sea] #now,[data-mode=sea] #keys,[data-mode=sea] #swell{opacity:0;pointer-events:none}
 .sheet #hud{opacity:0!important}.sheet #hud *{pointer-events:none!important}
 /* which watch, which rope */
-#now{position:absolute;left:50%;top:calc(max(1.6vh,10px) + var(--safeT));transform:translateX(-50%);display:grid;justify-items:center;gap:.15em;opacity:0;transition:opacity .4s;white-space:nowrap}
+/* the incense hangs in the middle of the sky. what is written up there keeps to either side of it */
+#tip{position:absolute;left:calc(50% + 6.4vh);top:calc(9vh + var(--safeT));white-space:pre;background:var(--in);border-left:3px solid var(--red);padding:.1em .8em;font-size:1.16em;letter-spacing:.12em;line-height:1.6;opacity:0;transition:opacity .4s}
+#tip.on{opacity:1;animation:tip .42s steps(2) 3}@keyframes tip{50%{opacity:0}}
+#now{position:absolute;right:calc(50% + 6.4vh);top:calc(max(1.6vh,10px) + var(--safeT));display:grid;justify-items:end;gap:.15em;opacity:0;transition:opacity .4s;white-space:nowrap}
 #now.on{opacity:1}#now>*{background:var(--in);padding:0 .7em;line-height:1.75}
 #now p b{font-weight:900;letter-spacing:.16em;margin-right:.7em}#now p span{letter-spacing:.1em}
 @keyframes cutin2{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -117,6 +120,8 @@ body.keys #keys{display:flex}
 #who h3{font-weight:900;font-size:3.3em;line-height:1.05;letter-spacing:.06em}
 #who .cols p{white-space:pre;font-size:1.45em;letter-spacing:.18em;line-height:1.8;padding-top:.2em}
 #who .cols em{font-style:normal;white-space:pre;color:var(--red);font-size:1.24em;letter-spacing:.12em;line-height:1.8;padding-top:.3em}
+/* what the red lines are: the reason it was not one of the living */
+#who .cols em b{display:block;font-weight:900;background:var(--red);color:var(--paper);width:fit-content;height:fit-content;line-height:1.5;padding:.4em .1em;letter-spacing:.12em;margin-left:.45em}
 .judge{position:absolute;left:61.5vw;right:3vw;bottom:calc(5vh + 3.6em);display:flex;align-items:center;gap:1.1em;opacity:0}
 .judge *{writing-mode:horizontal-tb!important}
 .judge h4{margin:0;font-weight:900;font-size:1.62em;letter-spacing:.08em;line-height:1.5}
@@ -208,6 +213,8 @@ body.keys #keys{display:flex}
 .roll b{writing-mode:vertical-rl;font-weight:500;font-size:1.14em;letter-spacing:.16em;line-height:1.3;height:3.5em}
 .roll b::after{content:"";position:absolute;left:50%;top:-.15em;width:2px;height:var(--n,3.3em);background:currentColor;transform:rotate(3deg)}
 .roll i{width:1.62em;height:1.62em;line-height:1.6em;font-style:normal;text-align:center;letter-spacing:0;background:var(--red);color:var(--paper);transform:rotate(-4deg)}
+/* somebody from another night: the hand is there, the stamp is an old one */
+.roll .past{opacity:.8}.roll .past b::after{content:none}
 #end[data-kind=dawn] .roll i,#end[data-kind=full] .roll i{box-shadow:0 0 0 1.5px var(--paper)}
 .roll .saved,.roll .last{opacity:1}.roll .saved b{font-weight:900}.roll .saved b::after,.roll .last b::after{content:none}
 .roll .cut,.roll .lost,.roll .taken{color:var(--red);opacity:.95}
@@ -250,7 +257,8 @@ body.keys #keys{display:flex}
 @media (max-aspect-ratio:1/1){
  :root{--u:clamp(13px,min(3.9vw,2.05vh),18px)}
  /* what is on the rope stands top left, the list hangs in the empty sky on the right */
- #now{left:max(3vw,12px);transform:none;justify-items:start}
+ #now{left:max(3vw,12px);right:auto;justify-items:start}
+ #tip{left:50%;transform:translateX(-50%);top:calc(29.5vh + var(--safeT));font-size:1em;letter-spacing:.06em}
  #radio{top:calc(max(1.6vh,10px) + 6.4em + var(--safeT));right:auto;left:max(3vw,12px);max-width:66vw}
  #list{top:calc(max(1.8vh,12px) + 3em + var(--safeT));transform:none;right:max(3vw,12px);font-size:.84em}#names li{line-height:1.86}
  #rules{top:31vh;transform:none;left:max(3vw,12px);gap:.3em;font-size:.92em}
@@ -265,7 +273,7 @@ body.keys #keys{display:flex}
  /* on a small page the words run across, under the picture */
  #who .cols{left:7vw;right:7vw;top:51.5vh;height:auto;flex-direction:column;align-items:center;gap:.3em;text-align:center}
  #who .cols *{writing-mode:horizontal-tb}#who .cols p,#who .cols em{white-space:pre-line}
- #who small{font-size:.86em;padding:0}#who h3{font-size:1.9em;line-height:1.35}#who .cols p{font-size:1.12em;letter-spacing:.1em;line-height:1.6;padding:0}#who .cols em{font-size:1.08em;letter-spacing:.08em;line-height:1.6;padding:0}
+ #who small{font-size:.86em;padding:0}#who h3{font-size:1.9em;line-height:1.35}#who .cols p{font-size:1.12em;letter-spacing:.1em;line-height:1.6;padding:0}#who .cols em{font-size:1.04em;letter-spacing:.06em;line-height:1.5;padding:0}#who .cols em b{display:none}
  .judge{left:7vw;right:7vw;bottom:calc(5vh + 3em);justify-content:center}.judge h4{font-size:1.3em}.judge p{font-size:.98em;line-height:1.6}.seal{font-size:2.3em}
  #tale{flex-direction:column;align-items:center;justify-content:flex-start;gap:.55em;padding:63vh 4vw 0}#tale p{writing-mode:horizontal-tb;font-size:1.22em;letter-spacing:.08em;text-align:center}
  #tale.plain{padding:33vh 5vw 0;gap:1.1em}

@@ -63,15 +63,15 @@ const Game=(()=>{
    for(let i=0;i<t.length;i++){UI.typed(i+1);yield Sound.key(t[i],o.quick||1)}yield o.hold??.8+.05*t.length;UI.radio(t,.01,o.mid);UI.typed(t.length);Sound.radioClick();radioOn=0;radioBusy=false;yield o.gap??.4}}
  // ---------- one rope
  function place(k){
-  Object.assign(s,BASE,{d:k.d,x:k.side*wide()});Stage.one.dress(k.f.look);
+  k.said=false;k.alias=null;Object.assign(s,BASE,{d:k.d,x:k.side*wide()});Stage.one.dress(k.f.look);
   const has=t=>k.tells.includes(t);s.breath=!has('breath');s.rigid=has('waves')?1:0;s.eyes=has('eyes')?1:0;s.hands=has('hands')?k.hand:0;s.mirror=has('mirror')?k.mirror:'self';if(s.mirror==='other')Stage.beneath.load(k.beast);if(k.ghost)Stage.wraith.load(k.beast);
   st.roped=true;st.tension=0;st.haulV=0;st.strain=0;Boat.home();Boat.st.free=0;Boat.st.coil=0;Stage.step(1e-4);Boat.reset(Stage.ringTie);c.follow=0;c.peer=0;c.gaze=null}
  function clear(){s.on=false;s.vis=false;s.hands=0;st.roped=false;st.tension=0;st.strain=0;st.haulV=0;Boat.st.pinned=true;st.me.reach=0;U.uRing.value.w=-9;c.gaze=null}
- const nameLine=k=>{
-  if(k.ghost&&k.tells.includes('name')){let a=k.as;if(a==='twice'&&!N.saved.length)a='wrong';if(a==='back'&&!N.struck.length)a='stranger';k.as=a;
+ const nameLine=k=>{k.said=true;
+  if(k.ghost&&k.tells.includes('name')){let a=k.as;if(a==='twice'&&!N.saved.length)a='wrong';if(a==='back'&&!N.severed.length)a='stranger';k.as=a;
    if(a==='wrong')return'我是'+(k.alias=WRONG[k.f.i])+'！';if(a==='stranger')return'我是'+(k.alias=STRANGERS[k.i%STRANGERS.length])+'！';
    if(a==='twice'){k.alias=FOLK.find(x=>x.id===N.saved[Math.floor(k.v*N.saved.length)]).name;return'我是'+k.alias+'！'}
-   if(a==='back'){k.alias=FOLK.find(x=>x.id===N.struck[Math.floor(k.v*N.struck.length)]).name;return'我是'+k.alias+'……'+SAY.back[0]}
+   if(a==='back'){k.alias=FOLK.find(x=>x.id===N.severed[Math.floor(k.v*N.severed.length)]).name;return'我是'+k.alias+'……'+SAY.back[0]}
    return SAY.sea[k.v<.5?0:1]}
   k.alias=k.f.name;return fill(SAY.name[Math.floor(k.v*SAY.name.length)],k.f)};
  const quiet=R=>st.t>(R.talkTill||0)+.9&&!R.answering&&!radioBusy&&st.t>hindTill;
@@ -122,7 +122,7 @@ const Game=(()=>{
   st.strain=R.strain||0;Boat.st.coil=clamp(1-(R.d-1.9)/6.6);
   // the cold: nobody can hang on to a ring for ever. a stick of incense burns for them, and for the first two ropes there is none
   if(R.live&&!k.self&&!R.free&&!R.answering&&(R.phase==='haul'||R.phase==='rail')){R.cold-=dt;if(R.cold<=0){if(k.ghost){R.phase='climb';if(!learnt.climb){hint('climb');learn('climb')}s.limp=0;Sound.duck(.3,.6,1);Sound.rise(GHOSTS[k.beast][2],Math.max(.6,Math.max(0,R.d-3)/2.5+(Math.min(3,R.d)-1.45)/1.35),0);UI.hush()}else{R.over='cold';R.live=false}}}
-  if(!k.self&&Joss.burn(R.phase==='climb'?0:R.cold/k.cold,dt))Sound.hit('puff',.30,[Joss.g.position.x,.8,-.9],1.7);
+  if(!k.self&&Joss.burn(R.phase==='climb'?0:R.cold/k.cold,dt))Sound.hit('puff',.30,[0,1.5,-.9],1.7);
   R.panic=damp(R.panic,0,.35,dt)}
  // what the lamp has already shown you
  const LOOK={breath:2.4,mirror:.8,hands:.8,eyes:.6,waves:2.8};
@@ -141,21 +141,26 @@ const Game=(()=>{
   s.yawAdd=(k.odd==='eerie'?.45*pulse((st.t*.13+k.v)%1,.05,.12,.34,.42):0)+(R.panic>.3?.22*S(st.t*5.2)*R.panic:0)+(R.blink>0?.3*Math.sign(s.x||1):0);
   s.grab=damp(s.grab,rail||climb&&R.d<2.4?1:0,4.5,dt);s.lift=damp(s.lift,rail?.34*ease(clamp(R.pull)):0,7,dt);s.liftZ=damp(s.liftZ,rail?.12*R.pull:0,7,dt);if(climb){s.lean=.02;s.eyes=1;s.pitchAdd=-.12;s.shiver=.2}}
  function* rope(k){
-  place(k);R={k,f:k.f,phase:'seek',live:true,found:0,d:k.d,cold:k.cold,strands:3,strain:0,over:null,pull:0,panic:0,rung:0,heard:0,talkTill:0,saw:{},eye:{},rest:0,free:!!N.o.teach&&k.i<2};const me=R,w=k.w,j=k.i%3;if(R.free)Joss.empty(0);else Joss.light(k.i);
+  place(k);R={k,f:k.f,phase:'seek',live:true,found:0,d:k.d,cold:k.cold,strands:3,strain:0,over:null,pull:0,panic:0,rung:0,heard:0,talkTill:0,saw:{},eye:{},rest:0,free:!!N.o.teach&&k.i<2};const me=R,w=k.w,j=k.i%3;if(R.free)Joss.away(true);else{Joss.light(k.i);if(!N.told){N.told=true;go(burning(R))}}
   UI.now(w,'第'+UI.cn(j+1)+'个人');go((function*(){yield 4.5;if(R===me)show('now',0)})());
   const calls=go(calling(R)),guide=go(coach(R)),talk=go((function*(){yield()=>me.found>=1;yield* chatter(me)})());
   const side=w===1&&k.i===N.glimpse?go(glimpse(R)):w===2&&k.ghost&&!N.owned?go(own(R)):w===3&&j===1?go(helper(R)):null;
   yield()=>R.found>=1;stop(calls);UI.hush();
   yield()=>R.over;for(const g of [talk,guide,side])stop(g);hint();UI.point();UI.speech('',.01);const how=R.over;R.answering=false;R.own=0;R.held=false;st.strike[1].on=false;hold=true;
+  if(how!=='cold')Joss.away();
+  // only somebody who gave their own name, and whose rope you cut yourself, can come back and ask you why
+  if(how==='cut'&&k.said&&k.alias===k.f.name)N.severed.push(k.f.id);
   if(how==='up')yield* (k.ghost?haunted(me):aboard(me));else if(how==='cold')yield* lost(me);else yield* (k.ghost?unmask(me,how==='snap'):betrayed(me,how));
-  hold=false;R=null;pose=null;clear();c.follow=0}
+  Joss.away(true);hold=false;R=null;pose=null;clear();c.follow=0}
+ // once a night, beside the first stick that comes down: what it is for. after that it speaks for itself
+ function* burning(R){yield .7;yield()=>!radioBusy;if(R.over)return;UI.tip(HINT.joss[0]);yield()=>R.over;UI.tip()}
  // ---------- the first two ropes are done together: how to look, never what it means. after that a new trick gets one line, once
  function* coach(R){const k=R.k,ta=R.f.ta,near=d=>()=>R.d<d||R.phase==='rail',new_=WATCH[k.w].rules.map(i=>RULES[i].k).filter(x=>!learnt[x]);
   if(!learnt.lamp){hint('lamp');yield()=>R.found>=1;learn('lamp');hint('haul');yield near(5.8);hint()}
   if(R.free){// one of the two is alive and one is not
    R.stop=4.6;yield near(5.6);yield()=>quiet(R)||R.phase==='rail';UI.point('knock');hint('ring',ta);yield()=>R.rung>0;hint();yield()=>R.saw.knock;R.stop=3.4;yield .9;
    R.saw.breath=false;R.eye.breath=0;UI.point('breath');hint('breath',ta);yield near(4.6);yield()=>R.saw.breath;yield 1;R.stop=0;UI.point();learn('knock');if(k.ghost)learn('breath');hint('choose');return}
-  if(N.o.teach&&k.i===2){yield()=>R.found>=1;yield .8;hint('joss');yield 4.5;hint();return}
+  if(N.o.teach&&k.i===2)return;
   for(const x of ['mirror','eyes','waves'])if(new_.includes(x)){yield near(5);yield()=>quiet(R)||R.phase==='rail';R.saw[x]=false;R.eye[x]=0;hint(x,ta);learn(x);const t0=st.t;yield()=>R.saw[x]&&st.t-t0>2.4||st.t-t0>6;hint();yield .8}}
  // ---------- three small things that happen while your hands are full
  // somebody was standing out there. sweep back and nobody is.
@@ -182,8 +187,8 @@ const Game=(()=>{
   N.res[k.i]=TOLL[kind][0];if(kind==='saved'){N.saved.push(f.id);if(!Save.d.folk.includes(f.id)){Save.d.folk.push(f.id);Save.put()}}else if(kind!=='board')N.struck.push(f.id);if(kind==='cut')N.wrong.push(f.id);if(TOLL[kind][0]==='lost')N.lost++;if(G)meet(k.beast);
   p.load(G?beastFile(k.beast):'p_'+f.id+'.webp',G?2/3:.8);if(st.narrow)p.place(0,G?.395:.41,G?.475:.47);else p.place(-.33,G?-.03:-.02,G?1.02:.98);
   const lamp=kind==='saved'||G?.86:.50;u.on.value=1;u.cover.value=1;u.lamp.value.set(-.15,.15,.1,0);p.show(true);dark=darkTo=0;
-  const after=kind==='saved'?UI.count(N.saved.length,N.need).join('，')+'。':(AFTER[G&&kind!=='board'?'ghost':kind])(f.name,taken);
-  UI.leaf({kind,tag:G?'水鬼谱　第'+UI.cn(k.beast+1):f.job,name:G?G[0]:f.name,line:G?G[1]:kind==='saved'?f.line:fill(LAST[kind],f),why:G?k.tells.map(t=>TELL[t](k)+'。').join('\n'):'',seal,verdict:said,after});
+  const after=kind==='saved'?UI.count(N.saved.length,N.need).join('，')+'。':(AFTER[G&&kind!=='board'?'ghost':kind])(f.name,k.said&&k.tells.includes('name')&&k.as!=='wrong',taken,N.o.easy&&N.boarded<2);
+  UI.leaf({kind,tag:G?'水鬼谱　第'+UI.cn(k.beast+1):f.job,name:G?G[0]:f.name,line:G?G[1]:kind==='saved'?f.line:fill(LAST[kind],f),why:G?k.tells.map(t=>TELL[t](k)+'。').join('\n'):'',flaw:kind==='board'?'你漏看了':'破绽',seal,verdict:said,after});
   if(kind==='saved')Sound.gasp(f.voice,[-.5,1.3,.35],1.1,f.line.length);
   const sweep=go(tween(1.3,q=>u.lamp.value.set(mix(-.15,.47,q),mix(.10,.58,q),mix(.22,lamp,q),0)));yield 1.35;UI.judged();Sound.stamp();c.shake=.35;buzz(22);Sound.toll(good?1:.5,good?.30:.42);UI.mark(f.id,TOLL[kind][1]);UI.tally(N.saved.length,N.need);
   yield* page(.9);stop(sweep);const z=u.lamp.value.z;yield* tween(.24,q=>{u.lamp.value.z=z*(1-q)+.001});show('who',0);p.show(false);dark=1;darkTo=0;darkK=3;if(k.w===3&&k.i<11){st.fog=1;fogUI(true)}sheet(0);yield .5}
@@ -227,18 +232,20 @@ const Game=(()=>{
   yield* tween(.13,q=>{k.x=mix(from.x,0,q);k.y=mix(from.y,kind==='above'?.12:-.04,q);k.h=mix(from.h,2.9,q);k.rot=kind==='above'?PI:mix(from.rot,0,q);u.lit.value=mix(.6,1,q);u.open.value=q},into);
   const t0=st.t;while(st.t-t0<.5){k.x=rnd(-.03,.03);k.h=2.9+1.1*(st.t-t0);u.tear.value=.5;yield 0}k.on=false;dark=darkTo=1;u.tear.value=0}
  // the page may go black, but never for longer than one line takes to read, and never with nothing on it
+ const boarding=k=>{const own=!k.said||!k.tells.includes('name')||k.as==='wrong';return own?fill(RADIO.board,k.f):RADIO.boardAs[k.as].replace('{a}',k.alias||'')};
  function* haunted(R){const k=R.k,f=k.f;UI.hush();Sound.heart(0,0);
   if(!R.fast){yield* grip();s.eyes=1;s.pitchAdd=-.10;s.shiver=0;Sound.duck(.04,2.6,2);yield .5;dark=darkTo=1;R.phase='gone';sheet(1);clear();L.on=0;Sound.hit('thud',.7,[.2,.1,.25]);
    // no footsteps: only the wireless, and what it has to say about the one you have just helped aboard
-   if(!N.boarded)yield* radio(fill(RADIO.board,f),{quick:.42,mid:true,hold:.35,gap:0});else{yield .35;Sound.foot([.3,.05,.6],.7);yield rnd(.35,.8)}}
+   if(!N.boarded)yield* radio(boarding(k),{quick:.42,mid:true,hold:.35,gap:0});else{yield .35;Sound.foot([.3,.05,.6],.7);yield rnd(.35,.8)}}
   else{R.phase='gone';sheet(1);clear();dark=darkTo=1}
   if(st.fog){st.fog=0;fogUI(false)}
   yield* strike(k.beast,R.fast?'front':['front','above','side'][(N.boarded+Math.floor(k.v*2))%3]);
   N.boarded++;N.flames--;N.res[k.i]='board';N.struck.push(f.id);yield .25;L.flames=N.flames;L.on=N.flames>0?1:0;Boat.flameU[Math.max(0,N.flames)].sm.value=1;Sound.out();dread=1;
   if(N.flames<=0){darkTo=0;darkK=2.6;yield .9;meet(k.beast);return}
   // the lamp comes back with a flame missing, and somebody behind you is missing too. on a first night the first one only takes the flame
-  let gone='';if(N.saved.length&&!(N.o.easy&&N.boarded<2)){const id=N.saved.splice(Math.floor(k.v2*N.saved.length),1)[0];gone=FOLK.find(x=>x.id===id).name;N.taken.push(id)}
-  UI.mark(f.id,'dead');sheet(0);darkTo=0;darkK=7;yield .35;UI.notice(gone?'灯灭了一盏。'+gone+'不见了。':'灯灭了一盏。',2.2);if(gone){UI.mark(N.taken[N.taken.length-1],'taken');UI.tally(N.saved.length,N.need);Sound.splash([.4,.1,1.2],.5,.8)}yield 1.7;
+  let gone='';if(N.saved.length&&!(N.o.easy&&N.boarded<2)){// a drowned ghost needs somebody to take its place. one that came aboard under another's name takes the one it was named after
+   const at=k.as==='twice'?N.saved.findIndex(x=>FOLK.find(q=>q.id===x).name===k.alias):-1,id=N.saved.splice(at<0?Math.floor(k.v2*N.saved.length):at,1)[0];gone=FOLK.find(x=>x.id===id).name;N.taken.push(id)}
+  UI.mark(f.id,'dead');sheet(0);darkTo=0;darkK=7;yield .35;UI.notice(gone?'灯灭了一盏。'+gone+'被拖下了水。':'灯灭了一盏。',2.4);if(gone){UI.mark(N.taken[N.taken.length-1],'taken');UI.tally(N.saved.length,N.need);Sound.splash([.4,.1,1.2],.5,.8)}yield 1.7;
   yield* verdict('board',k,gone)}
  // ---------- weather
  function* storm(){let n=0;for(;;){yield rnd(6,11);yield()=>!hold&&!(R&&R.answering);if(mode!=='play'||!R||R.phase==='gone'&&dark>.3)continue;const a=Save.d.calm?.42:1;Sea.bolt.x=rnd(-.55,.55);Sea.bolt.y=rnd(1,90);st.crowd=clamp(.14+.13*n);Crowd.u.come.value=clamp(n*.085,0,.62);st.flash=a;yield .06;if(!Save.d.calm){st.flash=.12;yield .05}st.flash=.86*a;Sound.thunder(clamp(.50+.05*n,0,.85),rnd(.25,.9));yield .10;yield* tween(.55,q=>{st.flash=.8*a*(1-q)});st.flash=0;n++}}
@@ -261,18 +268,18 @@ const Game=(()=>{
  const PHRASE=[[0,.30,1300,1.2],[22.02,.37,1900,1],[42.8,.44,2800,.8],[66.9,.62,4600,.45]];
  function* between(w){sheet(1);dark=darkTo=1;const [at,gain,lp,far]=PHRASE[w];Sound.theme('far',{gain,fade:.3,far,lp,at,once:true});const q=TALE.between[w],t=q[N.saved.length?0:1]||q[0];$('tale').classList.add('plain');UI.tale(t,w<3?UI.count(N.saved.length,N.need).join('，'):'');Sound.toll(.80-.09*w,.40);yield* page(1+.4*t.split('\n').length);show('tale',0);yield .45;$('tale').classList.remove('plain')}
  function* watch(w){
-  stop(stormK);stormK=null;st.flash=0;st.crowd=0;N.checks[w]=N.check={i:w*3,saved:[...N.saved],wrong:[...N.wrong],struck:[...N.struck],lost:N.lost,taken:[...N.taken],res:N.res.slice(0,w*3),flames:N.flames,boarded:N.boarded};
+  stop(stormK);stormK=null;st.flash=0;st.crowd=0;N.checks[w]=N.check={i:w*3,saved:[...N.saved],wrong:[...N.wrong],struck:[...N.struck],severed:[...N.severed],lost:N.lost,taken:[...N.taken],res:N.res.slice(0,w*3),flames:N.flames,boarded:N.boarded};
   if(w&&!N.again)yield* between(w-1);N.again=false;Sound.theme(null,{fade:2.4});sheet(1);dark=darkTo=.86;go(weather(w));fogUI(false);UI.card(w);
   // the night-watchman's clapper: once for the first watch, twice for the second
   go((function*(){yield .5;for(let i=0;i<=w;i++){Sound.hit('knock',.9,[1.5,1.6,3],.62,{send:.9});yield .42}})());
   yield* page(1.6);show('card',0);UI.rules(WATCH.slice(0,w+1).flatMap(x=>x.rules),WATCH[w].rules);UI.B.classList.toggle('keys',!w&&Save.d.runs<2);darkTo=0;darkK=4;fogUI(w===3);dread=.10+.13*w;if(w===2){stormK=go(storm());go(radio(RADIO.storm[0]))}if(w===3){stormK=go(fogVoices());go(radio(RADIO.fog[1]))}sheet(0);yield .5}
- function reset(){co.clear();hold=false;skipped=false;hindTill=-9;Sound.choirOut(.5);R=null;pose=null;talkAt=null;radioBusy=false;radioOn=0;hint();UI.hush();Joss.empty(0);UI.next(false);UI.swell(null);UI.point();for(const i of ['card','who','tale','radio','note','hind','end','menu','book','pause','now'])show(i,0);$('tale').classList.remove('plain');show('dawn',0);sheet(0);Stage.card.show(false);Stage.hands.show(false);Stage.hands.u.rag.value=0;Stage.wraith.mesh.visible=false;st.strike.forEach(k=>k.on=false);if(c.mode!=='deck')Stage.flip('deck');st.water.on=1;st.water.mirror=0;st.water.hold=0;st.water.sink=0;st.crowd=0;Crowd.u.eyesOn.value=0;Crowd.u.come.value=0;st.flash=0;L.on=1;L.flick=0;L.scripted=null;P.uInv.value=0;shock=0;Sound.muffle(0);fogUI(false);clear();c.peer=0;st.me.show=1}
+ function reset(){co.clear();hold=false;skipped=false;hindTill=-9;Sound.choirOut(.5);R=null;pose=null;talkAt=null;radioBusy=false;radioOn=0;hint();UI.hush();UI.tip();Joss.away(true);UI.next(false);UI.swell(null);UI.point();for(const i of ['card','who','tale','radio','note','hind','end','menu','book','pause','now'])show(i,0);$('tale').classList.remove('plain');show('dawn',0);sheet(0);Stage.card.show(false);Stage.hands.show(false);Stage.hands.u.rag.value=0;Stage.wraith.mesh.visible=false;st.strike.forEach(k=>k.on=false);if(c.mode!=='deck')Stage.flip('deck');st.water.on=1;st.water.mirror=0;st.water.hold=0;st.water.sink=0;st.crowd=0;Crowd.u.eyesOn.value=0;Crowd.u.come.value=0;st.flash=0;L.on=1;L.flick=0;L.scripted=null;P.uInv.value=0;shock=0;Sound.muffle(0);fogUI(false);clear();c.peer=0;st.me.show=1}
  function start(o={}){
-  const free=!o.daily&&!o.hard,teach=free&&!learnt.knock,easy=free&&!Save.d.wins;reset();const seed=o.seed??(Date.now()%2147483647);N={o:{...o,teach,easy,fixed:!!o.daily},seed,cases:plan(seed,{teach,easy,hard:o.hard,fixed:!!o.daily}),res:[],saved:[],wrong:[],struck:[],taken:[],lost:0,flames:3,boarded:0,met:[],acts:[],checks:[],need:NEED,t0:Date.now()};
+  const free=!o.daily&&!o.hard,teach=free&&!learnt.knock,easy=free&&!Save.d.wins;reset();const seed=o.seed??(Date.now()%2147483647);N={o:{...o,teach,easy,fixed:!!o.daily},seed,cases:plan(seed,{teach,easy,hard:o.hard,fixed:!!o.daily}),res:[],saved:[],wrong:[],struck:[],severed:[],taken:[],lost:0,flames:3,boarded:0,met:[],acts:[],checks:[],need:NEED,t0:Date.now()};
   const calm=N.cases.filter(k=>k.w===1&&!k.ghost);N.glimpse=calm.length?calm[calm.length-1].i:-1;L.flames=3;UI.list(FOLK);UI.tally(0,N.need);UI.rules([]);warm();main=go(night(0))}
- function resume(){const k=N.check;N.checks.length=Math.min(N.checks.length,Math.floor(k.i/3));reset();Object.assign(N,{saved:[...k.saved],wrong:[...k.wrong],struck:[...k.struck],taken:[...k.taken],lost:k.lost,res:[...k.res],boarded:k.boarded,flames:Math.max(2,k.flames),again:true,owned:false,retry:(N.retry||0)+1});L.flames=N.flames;UI.list(FOLK);for(const id of N.struck)UI.mark(id,N.wrong.includes(id)?'cut':N.res[N.cases.findIndex(q=>q.f.id===id)]==='lost'?'lost':'dead');N.saved.forEach(id=>UI.mark(id,'saved'));N.taken.forEach(id=>UI.mark(id,'taken'));UI.tally(N.saved.length,N.need);UI.rules(WATCH.slice(0,k.i/3).flatMap(w=>w.rules));main=go(night(k.i))}
+ function resume(){const k=N.check;N.checks.length=Math.min(N.checks.length,Math.floor(k.i/3));reset();Object.assign(N,{saved:[...k.saved],wrong:[...k.wrong],struck:[...k.struck],severed:[...k.severed],taken:[...k.taken],lost:k.lost,res:[...k.res],boarded:k.boarded,flames:Math.max(2,k.flames),again:true,owned:false,retry:(N.retry||0)+1});L.flames=N.flames;UI.list(FOLK);for(const id of N.struck)UI.mark(id,N.wrong.includes(id)?'cut':N.res[N.cases.findIndex(q=>q.f.id===id)]==='lost'?'lost':'dead');N.saved.forEach(id=>UI.mark(id,'saved'));N.taken.forEach(id=>UI.mark(id,'taken'));UI.tally(N.saved.length,N.need);UI.rules(WATCH.slice(0,k.i/3).flatMap(w=>w.rules));main=go(night(k.i))}
  // if a scene ever breaks, the night still has to end somewhere
- function rescue(){if(mode==='sea'||mode==='sunk')ending(N.saved.length>=N.need?'dawn':'sunk');else if(N&&(N.retry||0)<3){if(!N.check)N.check={i:0,saved:[],wrong:[],struck:[],taken:[],lost:0,res:[],flames:3,boarded:0};resume()}else menu()}
+ function rescue(){if(mode==='sea'||mode==='sunk')ending(N.saved.length>=N.need?'dawn':'sunk');else if(N&&(N.retry||0)<3){if(!N.check)N.check={i:0,saved:[],wrong:[],struck:[],severed:[],taken:[],lost:0,res:[],flames:3,boarded:0};resume()}else menu()}
  // tonight's blocks go to the graphics card before they are needed
  function warm(){const f=new Set(N.cases.flatMap(k=>[k.ghost?beastFile(k.beast):null,'p_'+k.f.id+'.webp']));for(const n of ['g27','hands','sink','h1','h2','h3','e1','e2'])f.add(n+'.webp');f.delete(null);for(const n of f)loadMap(n);loadMap.ready().then(async()=>{for(const n of f){Press.renderer.initTexture(loadMap(n));await new Promise(r=>setTimeout(r,50))}})}
  function* night(from){
@@ -290,7 +297,7 @@ const Game=(()=>{
  // ---------- the thirteenth rope
  const seatX=[0,.075,.16,.228,.302,.372,.428,.552,.634,.707,.778,.852,.94];
  function* finale(){
-  stop(stormK);stormK=null;st.crowd=0;st.flash=0;fogUI(false);yield* between(3);Joss.empty(12);go(weather(4,3.5));UI.rules([]);UI.now(4,'最后一根绳子');sheet(0);darkTo=0;darkK=2;Sound.heart(0,0);dread=.2;yield 1.2;yield* radio(RADIO.end);yield 1.2;L.flick=.8;Sound.duck(.05,4,3);yield* radio(RADIO.end2,{gap:.8});dread=.85;
+  stop(stormK);stormK=null;st.crowd=0;st.flash=0;fogUI(false);yield* between(3);go(weather(4,3.5));UI.rules([]);UI.now(4,'最后一根绳子');sheet(0);darkTo=0;darkK=2;Sound.heart(0,0);dread=.2;yield 1.2;yield* radio(RADIO.end);yield 1.2;L.flick=.8;Sound.duck(.05,4,3);yield* radio(RADIO.end2,{gap:.8});dread=.85;
   const w=Stage.wraith;w.load(27);w.u.open.value=0;w.u.glow.value=0;w.u.reveal.value=1;w.u.tilt.value=0;w.u.sway.value=.35;w.u.lit.value=0;w.mesh.visible=true;
   const k={i:12,w:4,self:true,ghost:true,f:{voice:'o',name:'',job:'',look:FOLK[6].look},side:.75,d:8.2,cold:1e9,tells:['breath','mirror'],mirror:'none',knocks:0,v:.3,v2:.3,load:1.0,beast:27,odd:'down'};
   place(k);s.vis=false;s.breath=false;R={k,f:k.f,phase:'seek',live:true,found:0,d:k.d,cold:1e9,strands:3,strain:0,over:null,pull:0,panic:0,rung:0,talkTill:0,saw:{},eye:{},rest:0};const me=R;pose=()=>w.stand(s.x,U.uH0.value+.02,-s.d-.03,1.18);
@@ -318,7 +325,8 @@ const Game=(()=>{
   yield .5;yield say(2,'他早就不在了。')+.5;yield say(3,'第十三个，也是鬼。')+.4;yield say(5,'……割绳子吧。')+.2;yield* cutAway(1);yield 1.2;yield* cutAway(1);yield 1.0;
   yield say(0,'等一下。',{hold:.6})+.5;yield* twelve(up)}
  function* cutAway(n){for(let i=0;i<n;i++){const v=Stage.project(new V3(.02,.80,-st.water.dist+.2));Boat.st.strands--;stroke(3-Boat.st.strands,clamp(v.x/innerWidth,.1,.9),clamp(1-v.y/innerHeight,.2,.85),i===n-1&&Boat.st.strands<=0);c.kickY-=.02;st.tension=.6;st.water.sink=.10*(3-Boat.st.strands);yield .55}}
- // whoever you brought aboard takes hold. whoever you did not is a gap in the picture.
+ // whoever you brought aboard tonight takes hold, and whoever you did not is a gap in the picture. only tonight's hands can lift you:
+ // the register remembers every night, but what it adds comes after, and never instead
  function* twelve(up){
   const H=Stage.hands,u=H.u,all=Save.d.folk.length>=12;H.load('hands.webp',1.5,'hands_id.png').place(0,0,1.02,'cover');u.rag.value=0;u.who.value.fill(0);u.who.value[0]=1;u.who.value[13]=1;u.lamp.value.set(.5,.86,.02,0);u.on.value=1;u.cover.value=1;H.show(true);UI.hush();
   const spot=seat=>{const b=u.box.value;// their words are carved into the hull, right under the hands that hold on to it
@@ -332,19 +340,20 @@ const Game=(()=>{
    if(ghosts.length&&(i%2===0||i===order.length)){const id=ghosts.shift(),g=FOLK.find(x=>x.id===id);G=Math.max(.05,G-.22);shock=.5;Sound.splash([0,.0,.2],.5,.5);UI.notice(g.name+'在水下，抓住了你的脚踝。',2.8);buzz([40,30,40]);yield 1.8}
    if(G<=.02)break}
   // on some later night, all of them have been aboard at least once
-  if(all&&G>.02){UI.hush();yield .4;for(const f of FOLK)if(!up.includes(f)){Sound.hit('rail',.4,[(seatX[f.seat]-.5)*3,1.2,-1]);go(tween(.5,q=>{u.who.value[f.seat]=q}));Sound.choir(pulled);pulled++;yield .34}yield .6}
-  hint();hands=null;stop(grip);talkAt=null;pan(.5);const ok=G>.02&&(all||pulled>=need);P.uWarp.value=0;u.shake.value=.04;
+  const enough=pulled>=need;
+  if(all&&enough&&G>.02){UI.hush();yield .4;if(up.length<12){UI.notice('前几夜救过的人，也伸出了手。',3.4);yield 1.2}for(const f of FOLK)if(!up.includes(f)){Sound.hit('rail',.4,[(seatX[f.seat]-.5)*3,1.2,-1]);go(tween(.5,q=>{u.who.value[f.seat]=q}));Sound.choir(pulled);pulled++;yield .34}yield .6}
+  hint();hands=null;stop(grip);talkAt=null;pan(.5);const ok=G>.02&&enough;P.uWarp.value=0;u.shake.value=.04;
   if(ok){Sound.duck(.0,1.2,3);Sound.hit('creak',.7,[0,1,-1]);yield* tween(1.5,q=>{u.box.value.z*=1+st.dt*.35;u.box.value.w*=1+st.dt*.35});N.full=all;if(all)Save.d.full=true;UI.hush();Sound.choirOut(7);Sound.theme('dawn',{gain:.74,fade:1.5});yield* tale(TALE.dawn);ending(all?'full':'dawn');yield .8;H.show(false)}
   else{Sound.choirOut(1.6,true);UI.notice(G<=.02?'你松手了。':'船上的人不够，拉不动。',3);yield 2;Boat.st.strands=1;stroke(3,.5,.62,true);yield .16;H.show(false);yield* sinking()}}
  function* sinking(){mode='sunk';UI.B.dataset.mode='sunk';dark=darkTo=1;Sound.muffle(.9);Sound.splash([0,1,-.3],1,.5);hint();UI.hush();talkAt=null;yield 1.6;const H=Stage.hands,u=H.u,sink=()=>{H.load('sink.webp',1.5).place(0,0,1.02,'cover');u.rag.value=0;u.on.value=1;u.shake.value=0;u.lamp.value.set(.5,.95,.02,0);H.show(true)};sink();dark=darkTo=0;P.uWarp.value=.8;yield* tween(3.4,q=>{u.lamp.value.set(.5,mix(.95,.5,q),mix(.05,1.25,q),0)});yield .8;P.uWarp.value=0;yield* tale(TALE.sunk);sink();P.uWarp.value=.8;go(tween(1.6,q=>{u.lamp.value.set(.5,mix(.95,.5,q),mix(.05,1.25,q),0)}));ending('sunk')}
  // the last bell from which this night can still be won. going back to a lost cause would be cruel, and dull
- function comeback(){const hope=k=>Save.d.folk.length>=12||k.saved.length+N.cases.slice(k.i).filter(c=>!c.ghost).length>=N.need;let w=N.checks.length-1;while(w>0&&!hope(N.checks[w]))w--;if(N.checks[w])N.check=N.checks[w]}
+ function comeback(){const hope=k=>k.saved.length+N.cases.slice(k.i).filter(c=>!c.ghost).length>=N.need;let w=N.checks.length-1;while(w>0&&!hope(N.checks[w]))w--;if(N.checks[w])N.check=N.checks[w]}
  function ending(kind){
   if(kind==='dead'||kind==='sunk')comeback();sheet(0);UI.B.dataset.mode='end';mode='end';Save.d.runs++;const good=kind==='dawn'||kind==='full';if(good)Save.d.wins++;if(N.o.daily)Save.d.daily[N.o.daily]={k:kind,s:N.saved.length};Save.put();End.show(kind,N);if(good){Sound.muffle(0);Sound.heart(0,0);dread=0}
   // lost: the same tune, from the bottom of the sea
   else go((function*(){yield 2.4;Sound.theme('night',{gain:.42,fade:5,rate:.5,lp:900,far:.6})})())}
  // ---------- the menu is the sea itself, already waiting
- function menu(){reset();N=null;mode='menu';UI.B.dataset.mode='menu';Object.assign(s,BASE,{vis:false,d:4.9,x:clamp(Press.cam.aspect/1.35,.3,1)*.55,breath:false,mirror:'none'});st.roped=true;Boat.home();Boat.st.coil=.35;Stage.step(1e-4);Boat.reset(Stage.ringTie);L.flames=3;L.on=1;c.follow=.15;st.sea.h=.95;st.sea.s=.3;st.rain=0;st.fog=0;st.wind=.12;st.tension=.12;dark=1;darkTo=0;darkK=1.3;dread=.12;Joss.light(0);Joss.burn(.86,0);Sound.heart(0,0);Sound.theme('night',{gain:.55,fade:1.2});show('menu',1);End.menu()}
+ function menu(){reset();N=null;mode='menu';UI.B.dataset.mode='menu';Object.assign(s,BASE,{vis:false,d:4.9,x:clamp(Press.cam.aspect/1.35,.3,1)*.55,breath:false,mirror:'none'});st.roped=true;Boat.home();Boat.st.coil=.35;Stage.step(1e-4);Boat.reset(Stage.ringTie);L.flames=3;L.on=1;c.follow=.15;st.sea.h=.95;st.sea.s=.3;st.rain=0;st.fog=0;st.wind=.12;st.tension=.12;dark=1;darkTo=0;darkK=1.3;dread=.12;Sound.heart(0,0);Sound.theme('night',{gain:.55,fade:1.2});show('menu',1);End.menu()}
  // ---------- what the page says about the rope in your hands
  const W0=WAVES[0];
  function hud(){

@@ -24,7 +24,7 @@ const {Book,End}=(()=>{
  const ruleRows=(o,list)=>list.forEach(r=>pair(o,r.w,flat(r.t),r.how[B.classList.contains('touch')?1:0]));
  const handRows=o=>HANDS[B.classList.contains('touch')?1:0].forEach(h=>pair(o,h[0],h[1]));
  function how(o_){const l=el('div','how_');o_.append(l);
-  for(const [h,t] of HOW){const s=el('div','how');s.append(el('h3','',h));if(t)s.append(el('p','',t.replace('{need}',UI.two(NEED))));else{const o=el('dl');if(h===HOW[1][0])handRows(o);else{ruleRows(o,RULES);s.append(el('p','law_',LAW))}s.append(o)}l.append(s)}
+  for(const [h,t] of HOW){const s=el('div','how');s.append(el('h3','',h));if(t)s.append(el('p','',t.replaceAll('{need}',UI.two(NEED))));else{const o=el('dl');if(h===HOW[1][0])handRows(o);else{ruleRows(o,RULES);s.append(el('p','law_',LAW))}s.append(o)}l.append(s)}
   if(back!=='end'){const b=el('button','again','再看一遍开头');b.onclick=()=>{show('book',0);B.classList.remove('reading');wakeUp();Game.story()};l.append(b)}}
  function text(name,job,line,more,img,cls){const p=$('page');p.innerHTML='';p.className=cls||'';if(img){const i=el('img');i.src=asset(img);i.alt='';p.append(i)}const d=el('div','col on');d.append(el('small','',job),el('h3','',name),el('p','',UI.cols(line)));if(more)d.append(el('p','more',UI.cols(more)));p.append(d);show(p,1);p.onclick=()=>show(p,0)}
  const leaf=f=>{text(f.name,f.job,f.line,f.more,'p_'+f.id+'.webp');Sound.page()};
@@ -42,13 +42,13 @@ const {Book,End}=(()=>{
  const MARK={saved:'生',ghost:'断',cut:'误',lost:'没',board:'附'};
  // the list, name by name, the way it hung beside you all night. names is said in one breath: nobody has to press anything to know how it went
  const names=a=>a.map(id=>FOLK.find(f=>f.id===id).name).join('、');
- // on the night when all twelve have hold of the rope, all twelve are on it, whoever was only a voice tonight
+ // when all twelve have hold of the rope the list still says who was saved tonight, and who came from the nights before
  function roll(N,good,all){const o=el('div','roll'),fate={};N.cases.forEach(k=>{const r=N.res[k.i];if(r)fate[k.f.id]=N.taken.includes(k.f.id)?'taken':r});
-  for(const f of FOLK){const r=all?'saved':fate[f.id]||'',s=el('span',r);s.append(el('b','',f.name));s.style.setProperty('--n',(f.name.length*1.5+.2)+'em');if(r==='saved')s.append(el('i','',f.seal));o.append(s)}
+  for(const f of FOLK){const r=all&&fate[f.id]!=='saved'?'past':fate[f.id]||'',s=el('span',r);s.append(el('b','',f.name));s.style.setProperty('--n',(f.name.length*1.5+.2)+'em');if(r==='saved')s.append(el('i','',f.seal));o.append(s)}
   if(good){const s=el('span','last');s.append(el('b','','阿海'));o.append(s)}
   const by=r=>FOLK.filter(f=>fate[f.id]===r).map(f=>f.id),cut=by('cut'),lost=by('lost'),took=by('taken'),line=[];
-  if(cut.length)line.push('是活人，被你割断了绳子：'+names(cut)+'。');if(lost.length)line.push('是活人，没能拉上来：'+names(lost)+'。');if(took.length)line.push('上了船，又被水鬼带走：'+names(took)+'。');
-  if(all)line.length=0;else if(!line.length&&N.saved.length>=7)line.push('还活着的七个人，都上了船。');
+  if(cut.length)line.push('是活人，被你割断了绳子：'+names(cut)+'。');if(lost.length)line.push('是活人，没能拉上来：'+names(lost)+'。');if(took.length)line.push('上了船，又被水鬼拖去做替身：'+names(took)+'。');
+  if(all){line.length=0;if(N.saved.length<12)line.push('今晚救上来'+UI.two(N.saved.length)+'个人。另外'+UI.two(12-N.saved.length)+'个，是前几夜救过的。')}else if(!line.length&&N.saved.length>=7)line.push('还活着的七个人，都上了船。');
   const d=el('div','night');d.append(o);if(line.length)d.append(el('p','told',line.join('\n')));return d}
  const copyText=(kind,N)=>{const t=N.o.daily?'今夜潮　'+dayName():N.o.hard?'鬼月':'七月十四';return['别拉上来 · '+t,...[0,1,2,3].map(w=>WATCH[w].name+'　'+[0,1,2].map(j=>{const r=N.res[w*3+j];return r?MARK[r]:'　'}).join('')),({dawn:'天亮了',full:'十二双手',sunk:'沉了',dead:'灯灭了'})[kind]+'　生还 '+N.saved.length].join('\n')};
  async function copy(kind,N,b){const t=copyText(kind,N);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}b.textContent=ok?'抄好了':'抄不下来';setTimeout(()=>b.textContent='抄下来',1600)}
@@ -60,7 +60,7 @@ const {Book,End}=(()=>{
   if(kind==='sunk')t.append(el('h2','','没能把你拉上来。'),el('p','',(n<N.need?(n?'船上只有'+UI.two(n)+'个人。':'船上没有人。')+'\n至少要'+UI.two(N.need)+'个人，才拉得动你。':'手松开了，就再也够不着了。')));
   if(kind==='dawn')t.append(el('p','big','名单上没有你。\n他们还是把你拉了上来。'));
   if(kind==='full')t.append(el('p','big','十二双手，一个不少。\n第十三行，写的是你的名字。'));
-  e.append(t,roll(N,good,kind==='full'));if(kind==='dawn'&&D.folk.length<12)e.append(el('p','next','名册上还差'+cn(12-D.folk.length)+'个人。等十二双手都在的那一夜，天亮得不一样。'));const nav=el('nav'),btn=(s,f,c)=>{const b=el('button',c||'',s);b.onclick=()=>{Sound.start();f(b)};nav.append(b)};
+  e.append(t,roll(N,good,kind==='full'));if(kind==='dawn'&&D.folk.length<12)e.append(el('p','next','名册记着你每一夜救过的人，还差'+UI.two(12-D.folk.length)+'个。十二个都记满，天亮得不一样。'));const nav=el('nav'),btn=(s,f,c)=>{const b=el('button',c||'',s);b.onclick=()=>{Sound.start();f(b)};nav.append(b)};
   if(!good)btn('从'+wn+'重来',()=>Game.resume(),'go');
   btn('再来一夜',()=>N.o.daily?Game.start({}):Game.start({hard:N.o.hard}),good?'go':'');btn('名册　'+cn(D.folk.length)+'／十二',()=>open('folk','end'));btn('抄下来',b=>copy(kind,N,b));btn('上岸',()=>Game.menu());e.append(nav);e.classList.remove('cut');requestAnimationFrame(()=>show('end',1))}
   function rest(known){const o=$('pRules');o.innerHTML='';ruleRows(o,known.map(i=>RULES[i]));const k=$('pKeys');k.innerHTML='';handRows(k);$('pAgain').hidden=Game.mode!=='play';paint()}

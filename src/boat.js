@@ -95,16 +95,19 @@ const Boat=(()=>{
   // in a nearly square window the lantern would hang half outside the picture
   base.lamp[0].x=Math.max(base.lamp[0].x,.080*base.lamp[1]-.94*Math.tan(fov*PI/360)*(.2-base.lamp[0].z)*aspect);
   base.bell[0].set(mix(.175,.455,w),mix(.785,.80,w),-.90);base.bell[1]=mix(.80,.98,w);
-  base.joss[0].set(mix(.082,.262,w),mix(.665,.650,w),-.92);base.joss[1]=mix(.86,1.08,w);base.jossY=mix(-.62,-.93,w);
+  // the incense hangs clear above everything that is hauled in: its bowl a quarter of the way down the page, whatever the page
+  base.joss[0].set(0,0,-.92);base.joss[1]=.78*Math.tan(fov*PI/360)/Math.tan(19*PI/180);base.jossX=0;base.jossY=.50;
   radio.position.set(mix(.30,.640,w),.605,-.955);radio.rotation.y=-.24;radio.scale.setScalar(mix(.8,.95,w));radio.visible=w>.25;st.tall=tall;hold({y:1.28,z:.2,pitch:-.17,yaw:0,fov})
  }
  // however far you lean out, lantern, winch and bell keep their corner of the eye: they are what your hands know
  function hold(c){
   const a=Math.tan(c.fov*PI/360),a0=Math.tan(base.fov*PI/360);
-  for(const [g,[b,s],ny,up] of [[winch,base.winch,-.66,0],[lampG,base.lamp,.60,1],[bellG,base.bell,-.60,0],[Joss.g,base.joss,base.jossY,0]]){
+  for(const [g,[b,s],ny,up] of [[winch,base.winch,-.66,0],[lampG,base.lamp,.60,1],[bellG,base.bell,-.60,0]]){
    const d0=.2-b.z,d=c.z-b.z,k=d*a/(d0*a0),y=c.y+d*Math.tan(c.pitch+Math.atan(ny*a));
    g.position.set(b.x*k-Math.tan(c.yaw)*d*.86,up?y:Math.max(b.y,y),b.z);g.scale.setScalar(s*k)}
- }
+  // pinned to the page, not to the boat, and swinging from a point above it
+  const [b,s]=base.joss,j=Joss.st,d=c.z-b.z,k=d*a/((.2-b.z)*a0),q=j.swing,l=.42*s*k;Joss.g.visible=Joss.on&&j.up<.999;
+  Joss.g.position.set((c.x||0)+d*(base.jossX*a*base.asp-Math.tan(c.yaw))+Math.sin(q)*l,c.y+d*Math.tan(c.pitch+Math.atan((base.jossY+j.up*.62)*a))+(1-Math.cos(q))*l,b.z);Joss.g.rotation.z=q;Joss.g.scale.setScalar(s*k)}
  const tmp=new V3(),tmp2=new V3(),side=new V3(),up=new V3(),vv=new V3();
  function skin(pts,m,rad,A,B,C_,geo,uoff,px){
   // a tube that never gets thinner than a readable printed line
@@ -134,7 +137,7 @@ const Boat=(()=>{
  function pluck(k){for(let i=1;i<N-1;i++){const f=S(i/(N-1)*PI),w=S(i*.9);O[i].y-=f*w*.02*k;O[i].x+=f*w*.018*k}}
  const from=new V3();
  function draw(dt,t,o){
-  Joss.step(dt);
+  Joss.step(dt,o.roll||0);
   // winch
   const mt=drum;mt.rotation.x=-st.ang;const tooth=2*PI/16,ph=((st.ang/tooth)%1+1)%1;pawl.rotation.x=st.free>0?-.62:-.02-.20*ph*(ph<.86?1:(1-ph)/.14);
   coil.scale.set(1,mix(.98,1.42,st.coil),mix(.98,1.42,st.coil));
@@ -155,6 +158,6 @@ const Boat=(()=>{
   if(o.aim){tmp.copy(o.aim);lampG.worldToLocal(tmp);const yaw=Math.atan2(-tmp.x,-tmp.z);lamp.rotation.y=damp(lamp.rotation.y,clamp(yaw,-1.1,1.1),9,dt)}
   litU.value=1
  }
- const api={hold,base,st,P,fair,show(v){for(const o of [rail,winch,lampG,bellG,back,fray,Joss.g])o.visible=v;radio.visible=v&&st.tall<.75},home(){fair.set(0,.570,-.955)},layout,reset,sim,sever,pluck,draw,flameU,pilot,winch,drum,bellG,bell,lampG,lamp,radio,curve,crank:(o)=>{o.set(-.265,.152,0);drum.updateWorldMatrix(true,false);return drum.localToWorld(o)},ropeMesh,back,rail,fray};
+ const api={hold,base,st,P,fair,show(v){for(const o of [rail,winch,lampG,bellG,back,fray])o.visible=v;Joss.on=v;radio.visible=v&&st.tall<.75},home(){fair.set(0,.570,-.955)},layout,reset,sim,sever,pluck,draw,flameU,pilot,winch,drum,bellG,bell,lampG,lamp,radio,curve,crank:(o)=>{o.set(-.265,.152,0);drum.updateWorldMatrix(true,false);return drum.localToWorld(o)},ropeMesh,back,rail,fray};
  layout(1.6);return api
 })();

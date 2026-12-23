@@ -98,7 +98,7 @@ const Stage=(()=>{
  }
  // look a thing in the face. k says how fast the head turns
  function gazeAt(k,dt,y,z,amp=0,cr=0,cr2=0){const c=st.cam,D=Math.max(.5,c.gazeD+z);c.pitch=damp(c.pitch,clamp(-Math.atan2(y-c.gaze,D)-st.lamp.sy*.03,-.5,.25),k,dt);c.yaw=damp(c.yaw,-Math.atan2(c.gazeX,D)*.8-st.lamp.sx*.05,k,dt);c.fov=damp(c.fov,c.base*.86,k*.6,dt);
-  cam.position.set(c.x+cr2*.012*amp,y+cr*.022*amp,z);cam.rotation.set(c.pitch+c.kickY+(ns1(st.t*13)-.5)*c.shake*.05,c.yaw+c.kickX+(ns1(st.t*11+40)-.5)*c.shake*.05,c.roll+c.kickR,'YXZ');Boat.hold({y,z,pitch:c.pitch,yaw:c.yaw,fov:c.fov});cam.fov=c.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+  cam.position.set(c.x+cr2*.012*amp,y+cr*.022*amp,z);cam.rotation.set(c.pitch+c.kickY+(ns1(st.t*13)-.5)*c.shake*.05,c.yaw+c.kickX+(ns1(st.t*11+40)-.5)*c.shake*.05,c.roll+c.kickR,'YXZ');Boat.hold({x:c.x,y,z,pitch:c.pitch,yaw:c.yaw,fov:c.fov});cam.fov=c.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
  const aim=()=>{const c=st.cam;if(c.gaze!=null)gazeAt(1e4,1,c.y-.08*c.lean,c.z-.44*c.lean)};
  function camStep(dt,t){
   const c=st.cam,s=st.sub,L=st.lamp;
@@ -111,7 +111,7 @@ const Stage=(()=>{
    const d=s.on?s.d:5,near=soft(5,2,d),ty=s.on?mix(.52,c.eyeY=damp(c.eyeY??.5,clamp(headW.y-(s.pin||0),.2,.95),2.4,dt),near):.55,want=-Math.atan2(y-ty,d+z)-.012*cr*amp+L.sy*-.055;
    c.yaw=damp(c.yaw,-L.sx*.16-(s.on?Math.atan2(s.x,d)*.55*c.follow:0),2.6,dt);c.pitch=damp(c.pitch,clamp(want,-.46,-.06)-L.sy*.05,2.6,dt);
    const f=c.base*mix(1,.80,c.peer)*mix(1,.86,s.on?soft(6.8,3.0,d):0)*mix(1,1.05,clamp(st.haulV));c.fov=damp(c.fov,f,2.4,dt);
-   cam.position.set(c.x+cr2*.012*amp,y+cr*.022*amp,z);cam.rotation.set(c.pitch+c.kickY+(ns1(t*13)-.5)*c.shake*.05,c.yaw+c.kickX+(ns1(t*11+40)-.5)*c.shake*.05,c.roll+c.kickR,'YXZ');Boat.hold({y,z,pitch:c.pitch,yaw:c.yaw,fov:c.fov})
+   cam.position.set(c.x+cr2*.012*amp,y+cr*.022*amp,z);cam.rotation.set(c.pitch+c.kickY+(ns1(t*13)-.5)*c.shake*.05,c.yaw+c.kickX+(ns1(t*11+40)-.5)*c.shake*.05,c.roll+c.kickR,'YXZ');Boat.hold({x:c.x,y,z,pitch:c.pitch,yaw:c.yaw,fov:c.fov})
   }else{cam.position.set(c.x,c.y,c.z);cam.rotation.set(c.pitch+c.kickY+(ns1(t*13)-.5)*c.shake*.05,c.yaw+c.kickX+(ns1(t*11+40)-.5)*c.shake*.05,c.roll+c.kickR,'YXZ')}
   cam.fov=c.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
  }

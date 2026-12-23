@@ -6,7 +6,7 @@ const UI=(()=>{
  // how long a line must stand before somebody with their hands full can have read it
  const read=t=>1.2+.21*t.replace(/[，。？！…—「」\s]/g,'').length;
  // speech stands beside the mouth it came from, in columns, like the captions in an old picture book
- let line=null,rad=0;const left={note:0,hind:0};
+ let line=null,rad=0;const left={note:0,hind:0,tip:0};
  const cols=t=>t.replace(/([，。？！]|——|……)(?=[^，。？！…—\n」])/g,'$1\n');
  function speech(text,dur=2.4,cls=''){const e=$('say');e.className=cls;e.textContent=cols(text);line={t:dur,cls,k:cls&&line?.cls===cls?line.k:undefined};show(e,!!text)}
  function follow(dt,p,off){
@@ -33,6 +33,8 @@ const UI=(()=>{
  const typed=n=>{if(wire&&n!==wire.n){wire.n=n;$('radiotext').textContent=wire.text.slice(0,n)}};
  const keyed=(h,raw)=>{h.innerHTML='';for(const part of raw.split(/(空格|\bE\b|「.」)/)){if(!part)continue;h.append(/^(空格|E|「.」)$/.test(part)?el('kbd','',part.replace(/[「」]/g,'')):document.createTextNode(part))}};
  let hintKey='';function hint(key,ta='他'){if(!key){hintKey='';show('hint',0);return}if(hintKey===key+ta)return;hintKey=key+ta;keyed($('hint'),HINT[key][fingers()].replaceAll('{ta}',ta));show('hint',1)}
+ // the one line that says what the incense is for. it blinks beside the bowl and is gone
+ const tip=t=>{if(t){$('tip').textContent=t;left.tip=5}else left.tip=0;show('tip',!!t)};
  const hinting=k=>hintKey.startsWith(k);
  // ---------- the list, and how many of them are sitting behind you
  const rows={};
@@ -61,11 +63,11 @@ const UI=(()=>{
  // ---------- pages. nothing on a page moves on until the reader says so
  const next=v=>{if(v)keyed($('next'),fingers()?'点一下，继续':'按 空格 继续');show('next',v)};
  function card(w){const W=WATCH[w],c=$('card');c.innerHTML='';const h=el('h2','',W.name);c.append(h,el('p','sub',W.hour+'\n'+W.sub));if(W.note)c.append(el('p','learn',W.note));const u=el('div','laws');for(const i of W.rules){const r=RULES[i],d=el('div','law'),t=el('div');t.append(el('span','',r.t),el('small','',r.how[fingers()]));d.append(el('b','',r.w),t);u.append(d)}c.append(u);const f=el('p','foot_',(w?'':LAW+'\n')+W.left);c.append(f);show(c,1)}
- function leaf(o){const w=$('who'),c=el('div','cols');w.innerHTML='';w.dataset.kind=o.kind||'';c.append(el('small','',o.tag),el('h3','',o.name),el('p','',cols(o.line)));if(o.why)c.append(el('em','',o.why));w.append(c);
+ function leaf(o){const w=$('who'),c=el('div','cols');w.innerHTML='';w.dataset.kind=o.kind||'';c.append(el('small','',o.tag),el('h3','',o.name),el('p','',cols(o.line)));if(o.why){const e=el('em','',o.why);e.prepend(el('b','',o.flaw));c.append(e)}w.append(c);
   if(o.seal){const j=el('div','judge'),d=el('div');j.append(el('i','seal',o.seal));d.append(el('h4','',o.verdict));if(o.after)d.append(el('p','',o.after));j.append(d);w.append(j)}requestAnimationFrame(()=>show(w,1))}
  const judged=()=>$('who').classList.add('told');
  function tale(t,sum){const e=$('tale');e.innerHTML='';for(const l of t.split('\n'))e.append(el('p','',l));if(sum)e.append(el('p','sum',sum));requestAnimationFrame(()=>show(e,1))}
  const notice=(t,d)=>{$('note').textContent=t;show('note',1);left.note=d||read(t)+.6};
  const behind=(t,right,d=1.9)=>{const n=$('hind');n.textContent=t;n.className=right?'r':'';show(n,1);left.hind=d};
- return{$,el,show,cn,two,read,known,behind,speech,follow,hush,radio,typed,hint,hinting,list,mark,tally,count,now,rules,rule,point,keys,swell,rowOf,card,leaf,judged,tale,next,notice,rows,cols,B}
+ return{$,el,show,cn,two,read,known,behind,speech,follow,hush,radio,typed,hint,hinting,tip,list,mark,tally,count,now,rules,rule,point,keys,swell,rowOf,card,leaf,judged,tale,next,notice,rows,cols,B}
 })();
