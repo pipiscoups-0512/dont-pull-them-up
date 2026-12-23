@@ -29,7 +29,7 @@ const UI=(()=>{
  }
  const hush=()=>{line=null;show('say',0)};
  // the wireless writes its words out one by one, as the key taps them
- let wire=null;function radio(text,dur=3){$('radiotext').textContent='';wire={text,n:0};rad=dur;show('radio',1)}
+ let wire=null;function radio(text,dur=3,mid=false){$('radiotext').textContent='';$('radio').classList.toggle('mid',!!mid);wire={text,n:0};rad=dur;show('radio',1)}
  const typed=n=>{if(wire&&n!==wire.n){wire.n=n;$('radiotext').textContent=wire.text.slice(0,n)}};
  const keyed=(h,raw)=>{h.innerHTML='';for(const part of raw.split(/(空格|\bE\b|「.」)/)){if(!part)continue;h.append(/^(空格|E|「.」)$/.test(part)?el('kbd','',part.replace(/[「」]/g,'')):document.createTextNode(part))}};
  let hintKey='';function hint(key,ta='他'){if(!key){hintKey='';show('hint',0);return}if(hintKey===key+ta)return;hintKey=key+ta;keyed($('hint'),HINT[key][fingers()].replaceAll('{ta}',ta));show('hint',1)}
@@ -38,18 +38,15 @@ const UI=(()=>{
  const rows={};
  function list(folk){const o=$('names');o.innerHTML='';for(const f of folk){const r=el('li','',f.name);r.append(el('i','',f.seal));o.append(r);rows[f.id]=r}}
  function mark(id,k){const r=rows[id];if(!r)return;r.className=k||'';r.classList.add('hit');setTimeout(()=>r.classList.remove('hit'),900)}
- const count=(n,need)=>n?'船上'+two(n)+'人，'+(n>=need?'够了':'还差'+two(need-n)+'人'):'船上还没有人，要救'+two(need)+'人';
- const tally=(n,need)=>{const e=$('tally'),[a,b]=count(n,need).split('，');e.innerHTML='';e.append(el('span','',a+'，'),el('span','',b))};
- // ---------- who is on the rope: which watch, which rope, the name it gave, and the joss stick that measures its strength
+ // enough hands to row is never the end of it: the rest are still out there, and whoever is aboard can still be taken
+ const count=(n,need)=>n?['船上'+two(n)+'人',n>=need?'水里还有人在喊':'还差'+two(need-n)+'人']:['船上还没有人','要救'+two(need)+'人'];
+ const tally=(n,need)=>{const e=$('tally'),[a,b]=count(n,need);e.innerHTML='';e.append(el('span','',n>=need?a:a+'，'),el('span','',n>=need?'':b))};
+ // ---------- which watch it is, and which rope. it stands there for a moment and is gone
  function now(w,j){const [b,s]=$('now').firstElementChild.children;put(b,WATCH[w].name);put(s,j||'');show('now',1)}
- const claim=t=>{put($('claim'),t||'');show('claim',!!t)};
- let burnt=-1;function joss(f){const j=$('joss');if(f===null){if(burnt!==null){burnt=null;show(j,0)}return}const v=Math.round(clamp(f)*200)/200;if(v===burnt)return;burnt=v;show(j,1);j.style.setProperty('--f',v);j.classList.toggle('low',v<.30)}
- // ---------- what the living look like. a row lights up once you have looked; the bell counts for itself
- const known=[];function rule(i,fresh){if(known.includes(i))return;known.push(i);const r=RULES[i],b=el('button','rule'+(fresh?' new':''));b.type='button';b.dataset.k=r.k;b.setAttribute('aria-label',r.w+'：'+r.t.replace('\n',''));b.append(el('b','',r.w),el('i','',r.n),el('span','',r.t+'\n'+r.how[fingers()]));b.onclick=e=>{e.stopPropagation();const v=!b.classList.contains('open');document.querySelectorAll('.rule.open').forEach(x=>x.classList.remove('open'));b.classList.toggle('open',v)};$('rules').append(b)}
- function rules(list_,fresh=[]){known.length=0;$('rules').innerHTML='';if(list_.length)$('rules').append(el('p','','活人是这样'));list_.forEach(i=>rule(i,fresh.includes(i)))}
+ // ---------- what there is to look at. two characters each; what you make of it is your own affair
+ const known=[];function rule(i,fresh){if(known.includes(i))return;known.push(i);const r=RULES[i],b=el('button','rule'+(fresh?' new':''));b.type='button';b.dataset.k=r.k;b.setAttribute('aria-label',r.w+'：'+r.t.replace('\n',''));b.append(el('b','',r.w),el('span','',r.t+'\n'+r.how[fingers()]));b.onclick=e=>{e.stopPropagation();const v=!b.classList.contains('open');document.querySelectorAll('.rule.open').forEach(x=>x.classList.remove('open'));b.classList.toggle('open',v)};$('rules').append(b)}
+ function rules(list_,fresh=[]){known.length=0;$('rules').innerHTML='';list_.forEach(i=>rule(i,fresh.includes(i)))}
  const rowOf=k=>$('rules').querySelector(`[data-k="${k}"]`);
- function check(k,state,text){const b=rowOf(k);if(!b)return;b.classList.toggle('seen',state==='seen');b.classList.toggle('bad',state==='bad');put(b.children[1],text||RULES.find(r=>r.k===k).n)}
- const unchecked=()=>known.forEach(i=>check(RULES[i].k));
  const point=k=>{document.querySelectorAll('.rule.ask').forEach(x=>x.classList.remove('ask'));if(k)rowOf(k)?.classList.add('ask')};
  // ---------- what your hands can do right now
  const K=[['空格',''],['E','敲钟'],['点击','割绳']].map(([k,t])=>{const s=el('span');s.append(el('kbd','',k),el('i','',t));$('keys').append(s);return s});
@@ -68,9 +65,7 @@ const UI=(()=>{
   if(o.seal){const j=el('div','judge'),d=el('div');j.append(el('i','seal',o.seal));d.append(el('h4','',o.verdict));if(o.after)d.append(el('p','',o.after));j.append(d);w.append(j)}requestAnimationFrame(()=>show(w,1))}
  const judged=()=>$('who').classList.add('told');
  function tale(t,sum){const e=$('tale');e.innerHTML='';for(const l of t.split('\n'))e.append(el('p','',l));if(sum)e.append(el('p','sum',sum));requestAnimationFrame(()=>show(e,1))}
- // a circle of red ink around what you missed
- function circle(x,y,rx,ry=rx){const c=$('circle');if(x===undefined){show(c,0);return}c.style.cssText=`left:${x}px;top:${y}px;width:${rx*2}px;height:${ry*2}px`;show(c,1)}
  const notice=(t,d)=>{$('note').textContent=t;show('note',1);left.note=d||read(t)+.6};
  const behind=(t,right,d=1.9)=>{const n=$('hind');n.textContent=t;n.className=right?'r':'';show(n,1);left.hind=d};
- return{$,el,show,cn,two,read,known,behind,speech,follow,hush,radio,typed,hint,hinting,list,mark,tally,count,now,claim,joss,rules,rule,check,unchecked,point,keys,swell,rowOf,card,leaf,judged,tale,next,circle,notice,rows,cols,B}
+ return{$,el,show,cn,two,read,known,behind,speech,follow,hush,radio,typed,hint,hinting,list,mark,tally,count,now,rules,rule,point,keys,swell,rowOf,card,leaf,judged,tale,next,notice,rows,cols,B}
 })();

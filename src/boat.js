@@ -87,7 +87,7 @@ const Boat=(()=>{
  const fair=new V3(0,.570,-.955);
  const st={ang:0,pawl:0,bell:0,bellV:0,swing:0,swingV:0,shake:0,cutAt:null,free:0,whip:0,strands:3,coil:1,len:4,pinned:true,ringPinned:true,hum:0};
  // where the fittings sit in the resting frame. on a tall phone they close in around the rope instead of sliding out of sight
- const base={winch:[new V3(),1],lamp:[new V3(),1],bell:[new V3(),1],fov:38,asp:1.6};
+ const base={winch:[new V3(),1],lamp:[new V3(),1],bell:[new V3(),1],joss:[new V3(),1],fov:38,asp:1.6};
  function layout(aspect,fov=38){
   const w=clamp((aspect-.46)/(1.6-.46)),tall=1-w;base.fov=fov;base.asp=aspect;
   base.winch[0].set(mix(-.205,-.345,w),mix(.615,.675,w),mix(-.80,-.875,w));base.winch[1]=mix(.58,.74,w);winch.rotation.y=mix(.10,.16,w);
@@ -95,12 +95,13 @@ const Boat=(()=>{
   // in a nearly square window the lantern would hang half outside the picture
   base.lamp[0].x=Math.max(base.lamp[0].x,.080*base.lamp[1]-.94*Math.tan(fov*PI/360)*(.2-base.lamp[0].z)*aspect);
   base.bell[0].set(mix(.175,.455,w),mix(.785,.80,w),-.90);base.bell[1]=mix(.80,.98,w);
+  base.joss[0].set(mix(.082,.262,w),mix(.665,.650,w),-.92);base.joss[1]=mix(.86,1.08,w);base.jossY=mix(-.62,-.93,w);
   radio.position.set(mix(.30,.640,w),.605,-.955);radio.rotation.y=-.24;radio.scale.setScalar(mix(.8,.95,w));radio.visible=w>.25;st.tall=tall;hold({y:1.28,z:.2,pitch:-.17,yaw:0,fov})
  }
  // however far you lean out, lantern, winch and bell keep their corner of the eye: they are what your hands know
  function hold(c){
   const a=Math.tan(c.fov*PI/360),a0=Math.tan(base.fov*PI/360);
-  for(const [g,[b,s],ny,up] of [[winch,base.winch,-.66,0],[lampG,base.lamp,.60,1],[bellG,base.bell,-.60,0]]){
+  for(const [g,[b,s],ny,up] of [[winch,base.winch,-.66,0],[lampG,base.lamp,.60,1],[bellG,base.bell,-.60,0],[Joss.g,base.joss,base.jossY,0]]){
    const d0=.2-b.z,d=c.z-b.z,k=d*a/(d0*a0),y=c.y+d*Math.tan(c.pitch+Math.atan(ny*a));
    g.position.set(b.x*k-Math.tan(c.yaw)*d*.86,up?y:Math.max(b.y,y),b.z);g.scale.setScalar(s*k)}
  }
@@ -133,6 +134,7 @@ const Boat=(()=>{
  function pluck(k){for(let i=1;i<N-1;i++){const f=S(i/(N-1)*PI),w=S(i*.9);O[i].y-=f*w*.02*k;O[i].x+=f*w*.018*k}}
  const from=new V3();
  function draw(dt,t,o){
+  Joss.step(dt);
   // winch
   const mt=drum;mt.rotation.x=-st.ang;const tooth=2*PI/16,ph=((st.ang/tooth)%1+1)%1;pawl.rotation.x=st.free>0?-.62:-.02-.20*ph*(ph<.86?1:(1-ph)/.14);
   coil.scale.set(1,mix(.98,1.42,st.coil),mix(.98,1.42,st.coil));
@@ -153,6 +155,6 @@ const Boat=(()=>{
   if(o.aim){tmp.copy(o.aim);lampG.worldToLocal(tmp);const yaw=Math.atan2(-tmp.x,-tmp.z);lamp.rotation.y=damp(lamp.rotation.y,clamp(yaw,-1.1,1.1),9,dt)}
   litU.value=1
  }
- const api={hold,base,st,P,fair,show(v){for(const o of [rail,winch,lampG,bellG,back,fray])o.visible=v;radio.visible=v&&st.tall<.75},home(){fair.set(0,.570,-.955)},layout,reset,sim,sever,pluck,draw,flameU,pilot,winch,drum,bellG,bell,lampG,lamp,radio,curve,crank:(o)=>{o.set(-.265,.152,0);drum.updateWorldMatrix(true,false);return drum.localToWorld(o)},ropeMesh,back,rail,fray};
+ const api={hold,base,st,P,fair,show(v){for(const o of [rail,winch,lampG,bellG,back,fray,Joss.g])o.visible=v;radio.visible=v&&st.tall<.75},home(){fair.set(0,.570,-.955)},layout,reset,sim,sever,pluck,draw,flameU,pilot,winch,drum,bellG,bell,lampG,lamp,radio,curve,crank:(o)=>{o.set(-.265,.152,0);drum.updateWorldMatrix(true,false);return drum.localToWorld(o)},ropeMesh,back,rail,fray};
  layout(1.6);return api
 })();

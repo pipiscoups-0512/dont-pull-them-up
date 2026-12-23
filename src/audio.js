@@ -41,8 +41,8 @@ const Sound=(()=>{
   for(let j=0;j<3;j++)buf('teeth',.85,d=>{let t=.02;while(t<.78){const k=Math.floor(t*sr),g=rnd(.35,1)*Math.sin(PI*Math.min(1,t/.8+.12)),f=rnd(2300,2900);for(let i=0;i<700&&k+i<d.length;i++){const u=i/sr;d[k+i]+=g*(Math.sin(2*PI*f*u)*Math.exp(-u*620)+.6*Math.sin(2*PI*f*1.73*u)*Math.exp(-u*820)+.5*(Math.random()*2-1)*Math.exp(-u*1500))}t+=rnd(.075,.115)}level(d,.7)});
   // the only word anyone says all night, and it is made of nothing but air: a, hai
   for(let j=0;j<2;j++)buf('whisper',1.5,d=>{const n=air(d.length),k=j?1.06:1,g=line([0,0],[.07,.75],[.30,.80],[.40,.16],[.50,.34],[.60,1],[.82,.85],[1.12,.42],[1.45,0]);reso(d,n,line([0,880*k],[.34,900*k],[.44,1000*k],[.62,920*k],[.80,820*k],[1.02,470*k],[1.5,430*k]),150,t=>g(t)*.8);reso(d,n,line([0,1360*k],[.34,1340*k],[.44,1500*k],[.62,1420*k],[.80,1620*k],[1.02,2150*k],[1.5,2200*k]),190,t=>g(t));reso(d,n,line([0,2650*k],[.44,2500*k],[.8,2650*k],[1.05,2950*k],[1.5,2950*k]),260,t=>g(t)*.78);reso(d,n,3900*k,420,t=>g(t)*.55);reso(d,n,1750,900,line([0,0],[.36,0],[.43,.75],[.52,.5],[.60,0],[1.5,0]));level(d,.85)});
-  // seven silk strings, C D F G A c d
-  [65.41,73.42,87.31,98,110,130.81,146.83].forEach((f,q)=>buf('qin'+q,5.2,d=>{const N=sr/f-.5,M=Math.floor(N),fr=N-M,r=new Float32Array(M+1);let l=0;for(let i=0;i<=M;i++){l+=.30*((Math.random()*2-1)-l);r[i]=l}const at=Math.floor(M*.13);const r0=r.slice();for(let i=0;i<=M;i++)r[i]=r0[i]-r0[(i+at)%(M+1)]*.9;let p=0,y=0;const lose=Math.pow(.001,1/(f*(5.6-q*.22)));for(let i=0;i<d.length;i++){const a=r[p],b=r[(p+1)%(M+1)],v=a*(1-fr)+b*fr;y+=(.58-.018*q)*(v-y);r[p]=y*lose;p=(p+1)%(M+1);const t=i/sr;d[i]=v*Math.min(1,i/30)+(Math.random()*2-1)*.05*Math.exp(-t*130)}const b=new Float32Array(d.length);reso(b,d,172,60,.6);reso(b,d,318,110,.35);for(let i=0;i<d.length;i++)d[i]=(d[i]+b[i])*Math.min(1,(d.length-i)/(sr*.4));level(d,.8)}));
+  // the thin bell that marks the end of a line
+  buf('qing',4.6,d=>{const f=1318;struck(d,sr,[[f,.5,.95],[f*1.0042,.42,1.0],[f*2.72,.26,1.9],[f*2.735,.18,2.1],[f*5.18,.10,4.4],[f*.5,.05,1.2]],.10,420,.8)});
   buf('page',.46,d=>{const n=air(d.length),g=t=>(Math.exp(-Math.pow((t-.10)/.045,2))+.75*Math.exp(-Math.pow((t-.27)/.060,2)))*(.55+.45*Math.sin(t*410+Math.sin(t*97)*3));reso(d,n,2300,1500,g);reso(d,n,5200,2600,t=>g(t)*.7);reso(d,n,620,500,t=>g(t)*.35);level(d,.6)});
   buf('brush',.62,d=>{const n=air(d.length),g=t=>Math.pow(Math.sin(PI*Math.min(1,t/.6)),.7)*(.6+.4*Math.sin(t*173+Math.sin(t*41)*2));reso(d,n,t=>1500-900*t,700,g);reso(d,n,3600,1800,t=>g(t)*.35);level(d,.6)});
   // rain is not a hiss. it is ten thousand separate small things, on water and on wood
@@ -54,7 +54,9 @@ const Sound=(()=>{
   const ir=ac.createBuffer(2,sr*2.4,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const t=i/sr;l+=(.30*Math.exp(-t*1.4)+.02)*((Math.random()*2-1)-l);d[i]=l*Math.exp(-t*2.7)*(t<.012?t/.012:1)}}return ir
  }
  // the recordings came at all sorts of levels; each is brought to the loudness its moment needs
- const lev={},decode=async(name,file,db)=>{const b=clips[name]=await ac.decodeAudioData(await bytes(file));if(db===undefined)return;const d=b.getChannelData(0),w=Math.floor(b.sampleRate*.2);let top=1e-9;for(let i=0;i+w<=d.length;i+=w>>2){let e=0;for(let j=0;j<w;j+=3)e+=d[i+j]*d[i+j];top=Math.max(top,e*3/w)}lev[name]=clamp(Math.pow(10,db/20)/Math.sqrt(top),.4,4)};
+ const lev={},peak={},decode=async(name,file,db)=>{const b=clips[name]=await ac.decodeAudioData(await bytes(file));if(db===undefined)return;const d=b.getChannelData(0),w=Math.floor(b.sampleRate*.2);let top=1e-9;for(let i=0;i+w<=d.length;i+=w>>2){let e=0;for(let j=0;j<w;j+=3)e+=d[i+j]*d[i+j];top=Math.max(top,e*3/w)}lev[name]=clamp(Math.pow(10,db/20)/Math.sqrt(top),.4,4);
+  // and when it is at its loudest: a scare has to land on that moment, not on the start of the file
+  const z=Math.floor(b.sampleRate*.03),e=[];for(let i=0;i+z<=d.length;i+=z){let v=0;for(let j=0;j<z;j+=2)v+=d[i+j]*d[i+j];e.push(v)}const most=Math.max(...e);peak[name]=(e.findIndex(v=>v>most*.5)+.5)*.03};
  function gain(v,to){const g=ac.createGain();g.gain.value=v;g.connect(to);return g}
  function filt(type,f,q,to){const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(to);return b}
  function loop(b,to,rate=1,off=0){const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;s.connect(to);s.start(0,off);return s}
@@ -81,10 +83,15 @@ const Sound=(()=>{
   amb.dread=gain(0,b);for(const f of [41.2,43.1,61.9]){const o=ac.createOscillator(),g=gain(f>60?.25:.5,amb.dread);o.type='sine';o.frequency.value=f;o.connect(g);o.start()}amb.dreadN=gain(.5,amb.dread);loop(B.brown[0],filt('lowpass',130,3,amb.dreadN),.7);
   if(tune)begin_(tune);
   const L=[];L.push(decode('waves','waves.mp3').then(()=>{amb.sea=gain(.55,b);loop(clips.waves,amb.sea,1,rnd(40))}),decode('air','air.mp3').then(()=>{amb.air=gain(.08,b);loop(clips.air,amb.air)}));
-  for(let i=1;i<4;i++)L.push(decode('cut'+i,'cut'+i+'.mp3',-20));for(let i=0;i<8;i++){L.push(decode('rv'+i,'reveal16_'+i+'.mp3',-14),decode('st'+i,'strike16_'+i+'.mp3',-12.5))}L.push(decode('cry4','cry4.mp3'),decode('cry9','cry9.mp3'));
-  await Promise.allSettled(L)
+  for(let i=1;i<4;i++)L.push(decode('cut'+i,'cut'+i+'.mp3',-20));for(let i=0;i<8;i++){L.push(decode('rv'+i,'reveal16_'+i+'.mp3',-14),decode('st'+i,'strike16_'+i+'.mp3',-12.5))}L.push(decode('cry4','cry4.mp3'),decode('cry9','cry9.mp3'),decode('gong1','gong1.mp3',-20),decode('gong2','gong2.mp3',-18),decode('gong3','gong3.mp3',-15.5));
+  await Promise.allSettled(L);
+  // the first stroke between two watches must not be late
+  tunes.far??=ac.decodeAudioData(await bytes(TUNE.far))
  }
  const ok=()=>ac&&on&&ac.state==='running';
+ // a picture ordered now is on the glass three frames later. a sound may be there sooner, or, in wireless earphones, a fifth of a second late:
+ // whichever is quicker waits for the other. late is what the sound waits, slow what the picture waits
+ const GLASS=.045,lag=()=>ok()?clamp((ac.outputLatency||0)+(ac.baseLatency||0),0,.3):GLASS,late=()=>Math.max(0,GLASS-lag()),slow=()=>Math.max(0,lag()-GLASS);
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  function pan(p,bus,send=.25){const n=ac.createPanner();n.panningModel='HRTF';n.distanceModel='inverse';n.refDistance=1.4;n.rolloffFactor=.75;n.positionX.value=p[0];n.positionY.value=p[1];n.positionZ.value=p[2];n.connect(buses[bus]);if(send){const s=gain(send,wet);n.connect(s)}return n}
  // play one of the made buffers; p is a position in the picture, null for something in your own hands
@@ -95,16 +102,14 @@ const Sound=(()=>{
  const RATE={m:.94,o:.88,f:1.10,a:1.02,k:1.22};
  function gasp(kind,p,g=1,n=8){const r=RATE[kind]||1;for(let i=0;i<Math.min(3,Math.ceil(n/12));i++)hit('gasp',.42*g*(1-.2*i),p,r*rnd(.95,1.06),{bus:'voice',send:.10,at:i*1.15});if(Math.random()<.5)hit('teeth',.13*g,p,r*rnd(.95,1.1),{bus:'voice',send:.05,at:.35+rnd(.5)})}
  const whisper=(p,g=1)=>hit('whisper',.80*g,p,rnd(.94,1.02),{bus:'voice',send:.12});
- // a telegraph key: two to four marks for a character. returns how long it took, so the pen can keep up
- function key(ch){if('，。…？！—、 '.includes(ch))return ch==='…'||ch==='—'?.16:.24;const c=ch.charCodeAt(0),n=2+c%3;let t=0;const go=ok()?ac.currentTime+.01:0;let g,o;if(go){g=gain(0,buses.radio);o=ac.createOscillator();o.type='triangle';o.frequency.value=712;const lp=filt('bandpass',900,.8,g);o.connect(lp);o.start(go)}
-  for(let i=0;i<n;i++){const d=(c>>(i+2))&1?.092:.036;if(go){g.gain.setTargetAtTime(.085,go+t,.003);g.gain.setTargetAtTime(0,go+t+d,.004)}t+=d+.034}if(go){o.stop(go+t+.05);live.add(o);o.onended=()=>live.delete(o)}return t+.05}
- // a few plucked strings, sliding up into the note the way a left thumb does
- function qin(notes,g=.45,gap=.4){if(!ok())return;[].concat(notes).forEach((q,i)=>{const h=hit('qin'+q,g*(1-.12*i),null,1,{bus:'music',send:.40,at:i*gap});if(h){const t=ac.currentTime+i*gap,k=i%2?.89:.944;h.playbackRate.setValueAtTime(k,t);h.playbackRate.setTargetAtTime(1,t+.05,.055);for(let j=0;j<7;j++)h.playbackRate.setTargetAtTime(1+(j%2?-.0045:.0045)*(1-j/8),t+.6+j*.13,.04)}})}
+ // a telegraph key: two to four marks for a character. returns how long it took, so the pen can keep up. q below one is a hand in a hurry
+ function key(ch,q=1){if('，。…？！—、 '.includes(ch))return(ch==='…'||ch==='—'?.16:.24)*q;const c=ch.charCodeAt(0),n=2+c%3;let t=0;const go=ok()?ac.currentTime+.01:0;let g,o;if(go){g=gain(0,buses.radio);o=ac.createOscillator();o.type='triangle';o.frequency.value=712;const lp=filt('bandpass',900,.8,g);o.connect(lp);o.start(go)}
+  for(let i=0;i<n;i++){const d=((c>>(i+2))&1?.092:.036)*q;if(go){g.gain.setTargetAtTime(.085,go+t,.003);g.gain.setTargetAtTime(0,go+t+d,.004)}t+=d+.034*q}if(go){o.stop(go+t+.05);live.add(o);o.onended=()=>live.delete(o)}return t+.05*q}
  // the last chord: everyone who takes hold of the rope brings one note
- let choir_=[];const CHORD=[110,164.8,220,277.2,329.6,440,493.9,554.4,659.3,740,880,987.8];
+ let choir_=[];const CHORD=[87.8,131.6,175.6,221.3,263.1,351.2,394.2,442.5,526.3,590.7,702.4,788.5];
  function choir(i){if(!ok())return;const f=CHORD[i%12],t=ac.currentTime,g=gain(0,buses.music);g.connect(gain(.9,wet));const lp=filt('lowpass',Math.min(2600,f*3),.4,g),bp=filt('bandpass',f<300?420:760,1.4,gain(1.3,g)),os=[-5,4].map(c=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c+rnd(-2,2);o.connect(gain(.22,lp));o.connect(gain(.42,bp));const v=ac.createOscillator();v.frequency.value=rnd(4.4,5.4);v.connect(gain(f*.004,o.frequency));o.start(t);v.start(t);return[o,v]}).flat();g.gain.setTargetAtTime(f>600?.036:.062,t,.55);choir_.push({g,os,f})}
  function choirOut(d=6,fall){if(!ac)return;const t=ac.currentTime;for(const v of choir_){v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,d/3.2);if(fall)v.os.forEach((o,i)=>i%2||o.frequency.setTargetAtTime(v.f*.47,t,.55));for(const o of v.os)o.stop(t+d*2)}choir_=[]}
- // the one tune in the game is the boatman's own, a xiao and a guqin. it is heard where the story is told, and it is gone the moment somebody
+ // the one tune in the game is the rhyme the children of the harbour count by. it is heard where the story is told, and it is gone the moment somebody
  // in the water needs listening to. it does not loop: it ends, there is only the sea for a while, and then it may begin again
  const TUNE={night:'night.mp3',far:'far.mp3',dawn:'dawn.mp3'},tunes={};let tune=null,tuneOn=true,tuneNow=0;
  function theme(name,o={}){
@@ -128,7 +133,7 @@ const Sound=(()=>{
   T_(amb.rain.gain,st.rain*.42);T_(amb.rainL.gain,st.rain*.16);if(amb.sea)T_(amb.sea.gain,(.40+.35*storm)*(1-.35*fog));if(amb.air)T_(amb.air.gain,(.05+.07*(s.dread||0))*(1-tuneNow),.9);
   T_(buses.radio.gain,s.listen?.22:1,.06);T_(amb.dread.gain,.10*(s.dread||0),.8);
   // hands on the winch
-  const v=Math.abs(st.haulV),ten=st.tension;quiet=damp(quiet,s.listen?1:0,s.listen?14:3,dt);const ear=1-.72*quiet;T_(amb.creak.gain,(clamp((ten-.55)*1.4)*.12+st.strain*.40)*ear,.05);T_(amb.creakS.playbackRate,.72+ten*.55+st.strain*.35,.08);T_(amb.wheel.gain,Math.min(1,v*1.3)*.62*ear,.04);
+  const v=Math.abs(st.haulV),ten=st.tension;quiet=damp(quiet,s.listen?1:0,s.listen?14:3,dt);const ear=1-.72*quiet;T_(amb.creak.gain,(clamp((ten-.55)*1.4)*.12+st.strain*.66)*ear,.05);T_(amb.creakS.playbackRate,.72+ten*.55+st.strain*.62,.08);T_(amb.wheel.gain,Math.min(1,v*1.3)*.62*ear,.04);
   const k=Math.floor(Boat.st.ang/(2*PI/16));if(k!==teeth){if(v>.02||Boat.st.free>0)hit('tick',clamp(.24+.34*ten,0,.7)*(Boat.st.free>0?.8:1)*ear,[Boat.winch.position.x,.7,-.85],rnd(.92,1.06)*(1-.10*ten),{send:.06});teeth=k}
   groan-=dt;if(groan<0){groan=rnd(5,12)/(1+storm*1.5);hit('hull',rnd(.16,.34)*(1+storm*.5),[rnd(-2,2),.3,rnd(.4,2.2)],rnd(.7,1.05),{bus:'bed',send:.1})}
   lap-=dt;if(lap<0){lap=rnd(.8,2.6);hit('splash',rnd(.03,.09),[rnd(-1.6,1.6),.1,-1.1],rnd(.55,.85),{bus:'bed',lp:900,send:.05})}
@@ -138,7 +143,7 @@ const Sound=(()=>{
   if(beat.gain>.02){beat.t-=dt;if(beat.t<=0){beat.t=60/beat.rate;hit('heart',beat.gain)}}
   T_(amb.radio.gain,s.radio?.075:.0,.03)
  }
- const api={start,update,theme,get tune(){return tune},music(v){tuneOn=v;if(tune?.g)tune.g.gain.setTargetAtTime(v?tune.o.gain??.6:0,ac.currentTime,.3);return v},hit,whistle,gasp,whisper,key,qin,page(){hit('page',.34)},brush(){hit('brush',.5)},duck,choir,choirOut,get on(){return on},get ready(){return !!ac},get ctx(){return ac},
+ const api={start,update,theme,get tune(){return tune},music(v){tuneOn=v;if(tune?.g)tune.g.gain.setTargetAtTime(v?tune.o.gain??.6:0,ac.currentTime,.3);return v},hit,whistle,gasp,whisper,key,page(){hit('page',.34)},brush(){hit('brush',.5)},duck,choir,choirOut,get on(){return on},get ready(){return !!ac},get ctx(){return ac},
   toggle(v){on=v??!on;if(ac){out.gain.setTargetAtTime(on?.9:0,ac.currentTime,.03);if(on)ac.resume()}return on},
   // another window is in front: nothing plays behind it
   rest(v){if(ac){if(v)ac.suspend();else if(on)ac.resume()}},
@@ -147,7 +152,16 @@ const Sound=(()=>{
   bell(p){hit('bell',.55,p,1,{send:.7})},knock(p,g=1){hit('knock',.95*g,p,rnd(.96,1.05),{send:.5})},
   strand(n){hit('blade',.75);hit('strand',.85,[0,.6,-.95],1-.07*n,{send:.12});hit('cut'+(1+n%3),1)},
   sever(){hit('snap',1,[0,.6,-.95],1,{send:.4});hit('thud',.55);hit('strand',.7,[0,.5,-1.2],.62,{send:.4,at:.03})},
-  reveal(f,p){hit('rv'+f,1.05,null,1,{send:.25})},strike(f){hit('st'+f,1,null,1,{bus:'slam'});hit('thud',.95,null,.8,{bus:'slam'});hit(f%2?'cry4':'cry9',.5,null,rnd(.86,.98),{bus:'slam'})},
+  // ---- scares. each of these returns the seconds until its hit reaches the ear, headphones included; the picture must change then, and not before
+  // something that swells in the dark and is at its loudest in T seconds, on the first stroke of the gong
+  rise(f,T=1,beat=1){const l=T+late()-(peak['rv'+f]??.8);hit('rv'+f,1.05,null,1,{send:.25,at:Math.max(0,l),off:Math.max(0,-l)});if(beat)api.entrance(f,1,T);return T+slow()},
+  // three steps nearer, three gongs, each bigger than the last; and inside every stroke one bite of the noise it will make when it has you
+  entrance(f,n=1,T=0){const at=T+late(),q=n-1,bus=n>2?'slam':'fx';hit('gong'+n,[.95,.80,1][q],null,rnd(.97,1.02),{at,bus,send:.35});hit('st'+f,[.40,.55,.80][q],null,[.82,.91,1][q],{at,bus,off:Math.max(0,(peak['st'+f]??.15)-.04),fade:[.24,.32,.48][q],send:.3});
+   if(q)hit(f%2?'cry4':'cry9',[0,.28,.40][q],null,[1,1.12,.74][q],{at,bus});hit('thud',[.40,.55,.90][q],null,[1.1,1,.8][q],{at,bus});return T+slow()},
+  // and the one that comes at you: its loudest instant is the end of the lunge, .13 s after the picture starts to move. what comes before that is breath
+  strike(f){const p=(peak['st'+f]??.15)-.13,l=clamp(p,0,.16),w=late(),at=w+l;hit('st'+f,1.12,null,1,{bus:'slam',at:w,off:Math.max(0,p-l)});hit('thud',1,null,.8,{bus:'slam',at});hit(f%2?'cry4':'cry9',.56,null,rnd(.86,.98),{bus:'slam',at});hit('gong3',.55,null,.88,{bus:'slam',at});return l+slow()},
+  // one stroke of the thin bell at the head of a page. below one half it is the great gong, under a cloth
+  toll(r=1,g=.3){if(r>.55)hit('qing',g,null,r,{bus:'music',send:.5});else hit('gong3',g*2.4,null,r+.25,{bus:'music',send:.6,lp:620})},
   foot(p,g=.6){hit('foot',g,p,rnd(.88,1.08),{send:.12})},breath(p,g=.5,r=1){hit('breath',g,p,r,{send:.05})},stamp(){hit('thud',.8,null,1.25);hit('rail',.35,null,.8)},out(){hit('puff',.85,[Boat.lampG.position.x,1.3,-.9],1,{send:.15})},
   thunder(g=.8,at=.3){hit('thunder',g*.62,null,rnd(.82,1.08),{at,send:.2})},splash(p,g=.5,r=1){hit('splash',g,p,r,{send:.35})},radioClick(){hit('squelch',.20,null,1,{bus:'radio'})}
  };return api

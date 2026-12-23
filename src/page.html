@@ -11,10 +11,9 @@
 <div id="cur" aria-hidden="true"></div>
 
 <div id="hud">
- <div id="now"><p><b></b><span></span></p><p id="claim"></p><i id="joss"><b>香</b><u></u></i></div>
+ <div id="now"><p><b></b><span></span></p></div>
  <div id="rules" aria-label="怎么认活人"></div>
  <aside id="list"><ol id="names"></ol><p id="boatman">船家　阿海</p><p id="tally"></p></aside>
- <div id="radio" role="status"><i>电台</i><span id="radiotext"></span></div>
  <div id="dock">
   <div id="note" role="status"></div>
   <div id="hint"></div>
@@ -24,9 +23,9 @@
  <button id="halt" class="ico" aria-label="暂停">歇</button>
  <div id="pads"><button id="tBell">钟</button><button id="tCut">割</button><button id="tHaul">绞</button></div>
 </div>
+<div id="radio" role="status"><i>电台</i><span id="radiotext"></span></div>
 <div id="say" aria-live="polite"></div>
 <div id="hind"></div>
-<div id="circle"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M22 20C38 3 74 4 88 28c13 24 4 54-20 64C42 102 10 88 6 58 3 36 16 18 40 9"/></svg></div>
 
 <section id="card" class="col"></section>
 <section id="who" class="col"></section>
@@ -67,7 +66,7 @@ Vocal and creature sources, CC0, combined, retimed, filtered and mixed for this 
 Freesound: CalGre 467123, IENBA 850703, craigsmith 437978, DaniloSFX 672732, nickrave 112557, Drkvixn91 318078, qubodup 194628, monsterthing 663651, sleepskraper 488158, Joao_Janz 483818, j1987 335749, Breviceps 445981, mvVoiceActing 219778 368385 238498 218184 238501, 9voltfan 776321, maurolupo 211628, DigestContent 449702, colorsCrimsonTears 537883 (CC0).
 Luftrum, Oceanwavescrushing.ogg https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ (excerpted, slowed, filtered and looped)
 wjauch, Rope_cutting, https://freesound.org/people/wjauch/sounds/853124/ CC0 (sampled, pitched and layered)
-Music (night, far, dawn): generated for this game with Suno V6, then cut, faded and filtered. -->
+Music (night, far, dawn) and gongs (gong1-3): generated for this game with Suno V6, then cut, slowed, faded and filtered. -->
 <script>@@three.js@@</script>
 <script>
 'use strict';
@@ -82,6 +81,7 @@ const bytes=async n=>{const s=atob(PACK[n]),b=new Uint8Array(s.length);for(let i
 @@sea.js@@
 @@folk.js@@
 @@wright.js@@
+@@joss.js@@
 @@boat.js@@
 @@wraith.js@@
 @@plate.js@@

@@ -27,13 +27,17 @@ body.bell #cur::before{width:16px;height:16px;left:-8px;top:-8px;border:2px soli
 #say.on,#note.on,#hint.on,#radio.on{opacity:1}
 /* somebody standing behind you is only ever at the edge of the page */
 #hind{writing-mode:vertical-rl;bottom:0;left:9vw;font-size:1.32em;line-height:1.5;letter-spacing:.3em;padding:.6em .3em 1.1em;transition:opacity .9s}#hind.r{left:auto;right:19vw}#hind.on{opacity:.92;transition:opacity .25s}
-.fog #say,.fog #hind,.fog #hud{--in:var(--paper);--out:var(--ink)}
+.fog #say,.fog #hind,.fog #radio,.fog #hud{--in:var(--paper);--out:var(--ink)}
 #say{left:0;top:0;writing-mode:vertical-rl;white-space:pre;font-size:1.32em;line-height:1.5;letter-spacing:.14em;padding:.55em .3em;max-height:62vh}
 .far #say{font-size:1.18em}
 #say.plate{font-size:1.8em}
 kbd{font:inherit;display:inline-block;border:1.5px solid currentColor;padding:0 .5em;margin:0 .28em;line-height:1.5}
 #radio{right:calc(4.6em + 1.6vw);top:calc(max(1.8vh,12px) + var(--safeT));padding:.3em .9em;letter-spacing:.12em;display:flex;gap:.9em;max-width:34vw;min-height:2.35em}
 #radio i{font-style:normal;color:var(--red);flex:none}
+/* on a black page it is the only thing there is */
+#radio.mid{left:50%;right:auto;top:46%;transform:translateX(-50%);max-width:88vw;font-size:1.34em;background:none}
+/* one mark for one knock, there and gone */
+#say.knock{transition:none;font-size:1.9em}
 
 /* one place for everything about your hands: what just happened, what to do, the swell, the keys */
 #dock{position:absolute;left:50%;bottom:calc(2.2vh + var(--safeB));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.45em;white-space:nowrap}
@@ -59,19 +63,11 @@ body.keys #keys{display:flex}
 [data-mode=play] #hud,[data-mode=sea] #hud{opacity:1}
 [data-mode=sea] #list,[data-mode=sea] #rules,[data-mode=sea] #now,[data-mode=sea] #keys,[data-mode=sea] #swell{opacity:0;pointer-events:none}
 .sheet #hud{opacity:0!important}.sheet #hud *{pointer-events:none!important}
-/* who is on the rope, what it calls itself, and how long it can hold on */
+/* which watch, which rope */
 #now{position:absolute;left:50%;top:calc(max(1.6vh,10px) + var(--safeT));transform:translateX(-50%);display:grid;justify-items:center;gap:.15em;opacity:0;transition:opacity .4s;white-space:nowrap}
 #now.on{opacity:1}#now>*{background:var(--in);padding:0 .7em;line-height:1.75}
 #now p b{font-weight:900;letter-spacing:.16em;margin-right:.7em}#now p span{letter-spacing:.1em}
-#claim{font-size:1.2em;letter-spacing:.12em;visibility:hidden}#claim.on{visibility:visible;animation:cutin2 .3s}
 @keyframes cutin2{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-#joss{display:flex;align-items:center;gap:.6em;font-style:normal;visibility:hidden}#joss.on{visibility:visible}
-#joss b{font-weight:500;font-size:.86em;opacity:.8}
-#joss u{position:relative;width:11em;height:3px;text-decoration:none;background:repeating-linear-gradient(90deg,var(--out) 0 2px,transparent 2px 7px);background-size:100% 1px;background-repeat:no-repeat;background-position:0 50%}
-#joss u::before{content:"";position:absolute;left:0;top:0;height:3px;width:calc(var(--f,1)*100%);background:var(--out)}
-#joss u::after{content:"";position:absolute;left:calc(var(--f,1)*100%);top:-2.5px;width:8px;height:8px;margin-left:-4px;background:var(--red);transform:rotate(45deg)}
-#joss.low u::before{background:var(--red)}#joss.low u::after{animation:ember .5s steps(2) infinite}
-@keyframes ember{50%{transform:rotate(45deg) scale(1.9)}}
 #list{position:absolute;right:max(1.6vw,14px);top:50%;transform:translateY(-52%);text-align:right;transition:opacity .4s}
 #names li{position:relative;width:max-content;margin-left:auto;background:linear-gradient(var(--in),var(--in)) 0 50%/100% 1.62em no-repeat;padding-left:.35em;line-height:2.02;color:var(--out);opacity:.74;transition:opacity .4s,color .4s;letter-spacing:.1em;white-space:nowrap}
 #names li i{position:absolute;right:-.35em;top:.12em;width:1.72em;height:1.72em;line-height:1.72em;text-align:center;font-style:normal;color:var(--paper);background:var(--red);opacity:0;transform:scale(2.1) rotate(-14deg);letter-spacing:0}
@@ -86,13 +82,10 @@ body.keys #keys{display:flex}
 #boatman{background:var(--in);margin-top:.7em;padding-top:.5em;border-top:1px solid currentColor;opacity:.42;font-size:.86em}
 #tally{margin-top:.55em;font-size:.92em;letter-spacing:.06em;background:var(--in);padding:.1em .4em;display:inline-block}
 #rules{position:absolute;left:max(1.4vw,12px);top:50%;transform:translateY(-46%);display:grid;gap:.42em;justify-items:start;transition:opacity .4s}
-#rules p{background:var(--in);padding:0 .4em;font-size:.88em;letter-spacing:.14em;opacity:.85}
-.rule{position:relative;pointer-events:auto;display:flex;align-items:center;background:var(--in);letter-spacing:.06em;line-height:1.72;padding-right:.5em;animation:drop .5s backwards}
-.rule b{font-weight:700;border:1.5px solid var(--out);padding:0 .3em;margin-right:.5em;transition:background .2s,color .2s}
-.rule i{font-style:normal;font-size:.92em}
+.rule{position:relative;pointer-events:auto;display:flex;align-items:center;background:var(--in);letter-spacing:.06em;line-height:1.72;opacity:.8;transition:opacity .2s;animation:drop .5s backwards}
+.rule:hover,.rule.open,.rule.ask{opacity:1;z-index:2}
+.rule b{font-weight:700;border:1.5px solid var(--out);padding:0 .36em}
 .rule.new b{border-color:var(--red)}
-.rule.seen b{background:var(--out);color:var(--in);border-color:var(--out)}
-.rule.bad b{background:var(--red);border-color:var(--red);color:var(--paper)}.rule.bad i{color:var(--red)}
 .rule.ask::before{content:"";position:absolute;inset:-4px;border:2px solid var(--red);animation:ask 1s steps(2) infinite}
 @keyframes ask{50%{opacity:0}}
 .rule span{position:absolute;left:calc(100% + .4em);top:-1.5px;white-space:pre;text-align:left;background:var(--in);border:1.5px solid var(--out);padding:.2em .8em;letter-spacing:.06em;opacity:0;visibility:hidden;pointer-events:none;z-index:2}
@@ -138,8 +131,6 @@ body.keys #keys{display:flex}
 #next{position:fixed;z-index:3;left:50%;bottom:calc(4.4vh + var(--safeB));transform:translateX(-50%);pointer-events:none;opacity:0;background:var(--ink);color:var(--paper);padding:.15em 1em;letter-spacing:.14em;white-space:nowrap}
 #next.on{opacity:1;animation:tide2 1.8s ease-in-out infinite}@keyframes tide2{50%{opacity:.45}}
 #skip{position:fixed;z-index:3;right:max(1.6vw,14px);top:calc(max(1.8vh,12px) + var(--safeT));padding:.2em .8em;border:1.5px solid currentColor;background:var(--ink);opacity:.6;display:none}#skip:hover{opacity:1}[data-mode=tale] #skip{display:block}
-#circle{position:fixed;pointer-events:none;opacity:0;transform:translate(-50%,-50%);z-index:1}#circle.on{opacity:1}
-#circle svg{width:100%;height:100%;overflow:visible}#circle path{fill:none;stroke:var(--red);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:330;stroke-dashoffset:330}#circle.on path{stroke-dashoffset:0;transition:stroke-dashoffset .55s ease-out}
 
 /* the menu is the sea */
 /* the title takes what the words on the right leave it, and never more */
@@ -210,23 +201,25 @@ body.keys #keys{display:flex}
 #end h2{font-weight:900;font-size:2.9em;letter-spacing:.14em;line-height:1.4;text-wrap:balance}
 #end .told_ p{white-space:pre-line}#tale .sum{font-size:1.2em;color:var(--dim);letter-spacing:.16em}
 #end .told_ .big{font-size:1.5em;font-weight:900;letter-spacing:.16em;line-height:1.8}
-.strip{display:flex;gap:1.5em;justify-content:center}
-.watch{display:grid;grid-template-columns:repeat(3,auto);gap:.3em;justify-items:center}.watch small{grid-column:1/-1;letter-spacing:.2em;opacity:.7}
-.cell{width:2.1em;height:2.1em;line-height:2em;border:1.5px solid currentColor;letter-spacing:0;font-weight:900}
-.cell.saved{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.cell.ghost{opacity:.9}
-.cell.cut,.cell.board{background:var(--red);border-color:var(--red);color:var(--paper)}
-.cell.lost{opacity:.5}.cell.none{opacity:.18}
-.cell.on{outline:1.5px solid currentColor;outline-offset:2px}
-.told{min-height:1.8em;margin-top:.6em;letter-spacing:.1em}
+/* the list as it is in the morning: twelve names and what became of them, and on a good morning a thirteenth in another hand */
+.night{display:grid;justify-items:center;gap:.9em}
+.roll{display:flex;flex-direction:row-reverse;justify-content:center;align-items:flex-start;gap:.5em}
+.roll span{position:relative;display:grid;justify-items:center;gap:.35em;width:1.9em;opacity:.5}
+.roll b{writing-mode:vertical-rl;font-weight:500;font-size:1.14em;letter-spacing:.16em;line-height:1.3;height:3.5em}
+.roll b::after{content:"";position:absolute;left:50%;top:-.15em;width:2px;height:var(--n,3.3em);background:currentColor;transform:rotate(3deg)}
+.roll i{width:1.62em;height:1.62em;line-height:1.6em;font-style:normal;text-align:center;letter-spacing:0;background:var(--red);color:var(--paper);transform:rotate(-4deg)}
+#end[data-kind=dawn] .roll i,#end[data-kind=full] .roll i{box-shadow:0 0 0 1.5px var(--paper)}
+.roll .saved,.roll .last{opacity:1}.roll .saved b{font-weight:900}.roll .saved b::after,.roll .last b::after{content:none}
+.roll .cut,.roll .lost,.roll .taken{color:var(--red);opacity:.95}
+.roll .last{margin-right:.7em}.roll .last b{font-weight:900;color:var(--red);font-size:1.5em;height:2.66em}
+.told{letter-spacing:.1em;line-height:1.8;white-space:pre-line}
 #end[data-kind=dead],#end[data-kind=sunk]{text-shadow:0 0 8px var(--ink),0 0 8px var(--ink),0 0 14px var(--ink)}
 /* the hand and the rope keep the middle of the page */
 #end[data-kind=sunk]{align-items:flex-start;text-align:left;padding-left:max(6vw,24px);gap:2.4vh}
-#end[data-kind=sunk]>*{max-width:34vw}#end[data-kind=sunk] .strip{justify-content:flex-start;flex-wrap:wrap;gap:.9em 1.5em;max-width:17em}#end[data-kind=sunk] nav{justify-content:flex-start;max-width:21em;gap:.8em}
+#end[data-kind=sunk]>*{max-width:34vw}#end[data-kind=sunk] .night{justify-items:start}#end[data-kind=sunk] nav{justify-content:flex-start;max-width:27em;gap:.8em}
 #end[data-kind=dawn],#end[data-kind=full]{color:var(--ink);justify-content:flex-start;padding-top:max(4vh,16px);gap:1.5vh}
 #end[data-kind=dawn] .told_ .big,#end[data-kind=full] .told_ .big{line-height:1.55;font-size:1.42em}
 #end .next{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;bottom:calc(4vh + 3.5em + var(--safeB));background:var(--paper);padding:.1em 1em;letter-spacing:.08em}
-#end[data-kind=dawn] .cell.saved,#end[data-kind=full] .cell.saved{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 #end[data-kind=dawn] nav,#end[data-kind=full] nav{position:absolute;bottom:calc(4vh + var(--safeB));color:var(--ink)}
 #end[data-kind=dawn] nav button:not(.go),#end[data-kind=full] nav button:not(.go){background:var(--paper);border-color:var(--ink)}
 #end h1{display:flex;align-items:flex-end;justify-content:center;height:min(16vh,16vw);position:relative;transition:transform 1.1s .5s cubic-bezier(.3,0,.1,1)}
@@ -237,6 +230,8 @@ body.keys #keys{display:flex}
 #end.cut .bie.a{transform:translate(-14%,-10%) rotate(-7deg)}#end.cut .bie.b{transform:translate(10%,150%) rotate(16deg)}
 #end[data-kind=dawn] .told_,#end[data-kind=full] .told_,#end[data-kind=dawn] .night,#end[data-kind=full] .night{opacity:0;transition:opacity 1.2s 1.1s}
 #end.cut .told_,#end.cut .night{opacity:1!important}
+/* the last name is written while you watch */
+#end[data-kind=dawn] .last,#end[data-kind=full] .last{clip-path:inset(0 0 100% 0)}#end.cut .last{clip-path:inset(0 -1em);transition:clip-path 1.5s 2.6s}
 
 /* fingers */
 .touch #pads{display:block}body.touch #keys{display:none}
@@ -255,7 +250,7 @@ body.keys #keys{display:flex}
 @media (max-aspect-ratio:1/1){
  :root{--u:clamp(13px,min(3.9vw,2.05vh),18px)}
  /* what is on the rope stands top left, the list hangs in the empty sky on the right */
- #now{left:max(3vw,12px);transform:none;justify-items:start}#joss u{width:8em}
+ #now{left:max(3vw,12px);transform:none;justify-items:start}
  #radio{top:calc(max(1.6vh,10px) + 6.4em + var(--safeT));right:auto;left:max(3vw,12px);max-width:66vw}
  #list{top:calc(max(1.8vh,12px) + 3em + var(--safeT));transform:none;right:max(3vw,12px);font-size:.84em}#names li{line-height:1.86}
  #rules{top:31vh;transform:none;left:max(3vw,12px);gap:.3em;font-size:.92em}
@@ -283,15 +278,15 @@ body.keys #keys{display:flex}
  #leaf{grid-template-columns:repeat(3,1fr)}#leaf[data-tab=ghost]{grid-template-columns:repeat(4,1fr)}  .how_{columns:auto}.how dd{font-size:.95em;letter-spacing:.02em}.how dd small{display:block;margin:0}
  .box{padding:3vh 5vw;gap:1em}.box .how{grid-template-columns:auto}#pKeys{display:none!important}
  #page{flex-direction:column;gap:2vh}#page img{height:46vh;max-width:90vw}#page .col{height:40vh;gap:1em}#page h3{font-size:2.1em}#page p{font-size:1.06em}#page p.more{font-size:.95em}
- .strip{gap:.8em 1.6em;flex-wrap:wrap;max-width:19em;margin:0 auto}
- #end[data-kind=sunk]{align-items:center;text-align:center;padding:4vh 5vw 5vh;justify-content:flex-end;background:linear-gradient(transparent 38%,rgba(7,8,10,.82) 58%)}#end[data-kind=sunk]>*{max-width:none}#end[data-kind=sunk] .strip,#end[data-kind=sunk] nav{justify-content:center}
+ .roll{gap:.1em}.roll span{width:1.72em}
+ #end[data-kind=sunk]{align-items:center;text-align:center;padding:4vh 5vw 5vh;justify-content:flex-end;background:linear-gradient(transparent 38%,rgba(7,8,10,.82) 58%)}#end[data-kind=sunk]>*{max-width:none}#end[data-kind=sunk] .night{justify-items:center}#end[data-kind=sunk] nav{justify-content:center}
  #end .next{bottom:calc(4vh + 7.2em + var(--safeB));width:88vw;letter-spacing:.04em}
  #end h2{font-size:2.1em}#end h1{height:20vw}#end .told_ .big{font-size:1.2em}#dawnimg{object-position:68% 62%}
 }
 /* the same phone with the browser's bars showing */
 @media (max-aspect-ratio:1/1) and (max-height:720px){
  #dawnimg{height:113%}#end[data-kind=dawn],#end[data-kind=full]{gap:.8vh;padding-top:calc(12px + var(--safeT))}
- #end h1{height:16vw}#end[data-kind=dawn] .told_ .big,#end[data-kind=full] .told_ .big{font-size:1.12em;line-height:1.5}.strip{gap:.3em 1.4em}.watch{gap:.1em .3em}.cell{width:1.9em;height:1.9em;line-height:1.8em}.told{margin-top:.2em}
+ #end h1{height:16vw}#end[data-kind=dawn] .told_ .big,#end[data-kind=full] .told_ .big{font-size:1.12em;line-height:1.5}.night{gap:.4em}.roll b{font-size:1.02em}
 }
 @media (max-aspect-ratio:1/1) and (max-height:600px){#tBie{height:19vh}#tLa{height:8.6vh}#premise{top:calc(36vh + var(--safeT));line-height:1.8}}
 /* a phone held sideways: three words in a row under the thumb, the list in two columns above them */
@@ -299,7 +294,7 @@ body.keys #keys{display:flex}
  :root{--u:12px}
  #names{display:grid;grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:1em}#names li{line-height:1.66}#names li i{top:0;width:1.6em;height:1.6em;line-height:1.6em}#boatman{display:none}
  #list{top:calc(max(1.8vh,12px) + 2.8em + var(--safeT));transform:none}
- #now{display:flex;gap:.3em;align-items:center}#claim{font-size:1.1em}#joss u{width:7em}
+ #now{display:flex;gap:.3em;align-items:center}
  #radio{top:calc(max(1.6vh,10px) + 2.4em + var(--safeT));right:auto;left:50%;transform:translateX(-50%);max-width:60vw}
  #rules{gap:.28em;transform:translateY(-54%)}
  .touch #dock{left:36%;gap:.25em;bottom:calc(1.6vh + var(--safeB))}.touch[data-mode=sea] #dock{left:50%}
@@ -314,6 +309,7 @@ body.keys #keys{display:flex}
  #menu{--tb:min(30vh,13vw,31.2vw - 8.7*var(--u) - 20px)}#menu h1{left:25vw}#menu nav{gap:.85em}#premise{left:25.6vw;line-height:1.8}
 }
 @media (max-height:520px) and (max-width:660px) and (orientation:landscape){#menu nav button:not(.go) small{display:none}}
+@media (max-height:520px) and (max-width:540px) and (orientation:landscape){#premise{top:calc(9vh + 6.6em)}}
 /* a very wide window: the lantern stands further in, and the title must not cover it */
 @media (min-aspect-ratio:2/1) and (min-height:521px){#menu h1{left:30vw}#premise{left:30.6vw}}
 @media (prefers-reduced-motion:reduce){#boot span{animation:none}}
