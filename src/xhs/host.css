@@ -1,0 +1,10 @@
+/* 只给小工具版用：右上角有平台的按钮，底下有系统的横条 */
+:root{--safeL:var(--safeT)}
+#card .foot_{bottom:calc(5vh + 3.4em + var(--safeB))}
+@media (max-aspect-ratio:1/1){
+ /* 按钮只在右边，左边这一行留在灯的上方，不去压它 */
+ #now{top:var(--safeL)}#radio{top:calc(4.8em + var(--safeL))}
+ #card{padding-top:max(15vh,calc(var(--safeT) + 20px))}
+ .judge{bottom:calc(5vh + 3em + var(--safeB))}
+ #end[data-kind=dawn],#end[data-kind=full]{padding-top:calc(var(--safeT) + 6px)}
+}

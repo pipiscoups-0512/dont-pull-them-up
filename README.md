@@ -61,6 +61,16 @@ python3 src/build.py
 
 旧版的 `src/game.js`、`src/scene.js`、`src/loading.*`、`src/gallery12.*`、`src/boat.webp`、`src/title.ttf` 和 `src/sets/` 里的图片还留在仓库里，新版没有用到；`src/sets/` 里的声音仍在使用，`src/score.mp3` 重新压缩成了 `src/assets/air.mp3`。
 
+### 小红书小工具版
+
+同一套源码另外打一个包，给手机上的小红书用：
+
+```sh
+python3 src/xhs/build.py
+```
+
+成品是 `dist/别拉上来-小红书小工具.zip`，不进仓库。需要 Python 3、`ffmpeg` 和 `esbuild`（没装的话会用 `npx` 临时取 0.20.2；也可以用环境变量 `ESBUILD` 指定位置）。平台要求压缩包不超过 10 MB，现在是 9.5 MB，再加画面或声音时要留意。`src/xhs/` 里只放平台相关的东西：存档、振动、右上角按钮的避让、旧手机的兼容；玩法和画面都改 `src/` 里的源码，两个版本一起变。
+
 ## 一起改
 
 大家都在 `pipiscoups-0512/dont-pull-them-up` 这一个仓库里改。`main` 就是[线上能玩的那一版](https://pipiscoups-0512.github.io/dont-pull-them-up/)，合并进去，网页马上跟着更新，所以不直接往 `main` 推。
