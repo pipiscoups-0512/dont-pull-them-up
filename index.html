@@ -2216,7 +2216,8 @@ const {Book,End}=(()=>{
   if(!B.classList.contains('sheet')&&overBell(e.clientX,e.clientY)){Game.ring();return}if(!Game.cut())In.tap++});
  const lift=e=>{if(e.pointerId===finger)finger=null;if(e.pointerType!=='touch'&&!In.keys.has('Space'))In.haul=false};
  addEventListener('pointerup',lift);addEventListener('pointercancel',lift);addEventListener('contextmenu',e=>e.preventDefault());
- for(const ev of ['touchstart','touchmove','gesturestart'])document.addEventListener(ev,e=>{if(!e.target.closest?.('#book,#end,#pause'))e.preventDefault()},{passive:false});
+ // a finger on the sea must not scroll or zoom the page. but stopping a touch also stops the click that follows it, so everything that waits for a click is let through
+ for(const ev of ['touchstart','touchmove','gesturestart'])document.addEventListener(ev,e=>{if(!e.target.closest?.('#menu,#book,#end,#pause,#halt,#skip,#rules'))e.preventDefault()},{passive:false});
  addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.code,m=Game.mode,busy=['play','sea','dead','sunk','tale'].includes(m);
   if(k==='Escape'||k==='KeyP'){if($('book').classList.contains('on'))Book.shut();else if(m==='tale'){if(k==='Escape')Game.skip()}else Game.pause(!Game.paused);e.preventDefault();return}
   if(k==='KeyM'){Book.set('sound');return}if(!busy||Game.paused)return;
